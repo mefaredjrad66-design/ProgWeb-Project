@@ -1,5 +1,17 @@
 <?php
 $pdo = new PDO('mysql:host=localhost;dbname=biblio;charset=utf8mb4', 'root', '');
+if (isset($_POST['delete_id'])) {
+    $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
+    $stmt->execute([$_POST['delete_id']]);
+    header('Location: categories.php');
+    exit;
+}
+if (isset($_POST['update_id']) && !empty(trim($_POST['name']))) {
+    $stmt = $pdo->prepare('UPDATE categories SET name = ? WHERE id = ?');
+    $stmt->execute([trim($_POST['name']), $_POST['update_id']]);
+    header('Location: categories.php');
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name']))) {
     $stmt = $pdo->prepare('INSERT INTO categories (name) VALUES (?)');
     $stmt->execute([trim($_POST['name'])]);
@@ -15,6 +27,17 @@ $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 </form>
 <ul>
 <?php foreach ($categories as $c): ?>
-  <li><?= htmlspecialchars($c['name']) ?></li>
+  <li>
+  <?= htmlspecialchars($c['name']) ?>
+  <form method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')">
+    <input type="hidden" name="delete_id" value="<?= $c['id'] ?>">
+    <button>Supprimer</button>
+  </form>
+  <form method="post" style="display:inline">
+  <input type="hidden" name="update_id" value="<?= $c['id'] ?>">
+  <input name="name" value="<?= htmlspecialchars($c['name']) ?>" required>
+  <button>Modifier</button>
+</form>
+</li>
 <?php endforeach; ?>
 </ul>
