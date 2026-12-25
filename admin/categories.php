@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name'] ?? '')))
 }
 $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 ?>
+<?php include '../includes/header.php'; ?>
 <h1>Catégories</h1>
 <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
 <form method="post">
@@ -49,3 +50,4 @@ $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 </li>
 <?php endforeach; ?>
 </ul>
+<?php include '../includes/footer.php'; ?>
