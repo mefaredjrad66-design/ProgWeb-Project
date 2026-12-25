@@ -10,7 +10,7 @@ $categories = $pdo->query('SELECT * FROM categories ORDER BY nom')->fetchAll();
 $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
     FROM livres JOIN categories ON livres.categorie_id = categories.id')->fetchAll();
 ?>
-<?php include '../includes/footer.php'; ?>
+<?php include '../includes/header.php'; ?>
 <h1>Livres</h1>
 <form method="post">
   <input name="titre" placeholder="Titre" required>
@@ -28,4 +28,4 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
   <li><?= htmlspecialchars($l['titre']) ?> (<?= htmlspecialchars($l['categorie']) ?>)</li>
 <?php endforeach; ?>
 </ul>
-<?php include '../includes/footer.php'; ?>
+<?php include '../includes/header.php'; ?>
