@@ -1,16 +1,17 @@
-CREATE DATABASE IF NOT EXISTS bibliounv
+CREATE DATABASE IF NOT EXISTS bibliouniv;
  
- USE bibliounv ;
+ USE bibliouniv ;
 
- CREATE TABLE users (
+ CREATE TABLE utilisateurs (
     id INT AUTO_INCREMENT PRIMARY KEY , 
-    last_name VARCHAR(50)  ,
-    first_name VARCHAR(50)  ,
-    registration_number VARCHAR(20) ,
-    groupe_name VARCHAR(10),
-    email VARCHAR(100) ,
-    password VARCHAR(100) ,
-    role VARCHAR(20)
+    nom VARCHAR(50)  ,
+    prenom VARCHAR(50)  ,
+    matricule VARCHAR(20) ,
+    groupe VARCHAR(10),
+    email VARCHAR(100) UNIQUE,
+    mode_de_passe VARCHAR(250),
+    role VARCHAR(20),
+    active TINYINT(1) NOT NULL DEFAULT 0
     
  );
 
@@ -19,44 +20,49 @@ CREATE DATABASE IF NOT EXISTS bibliounv
     nom VARCHAR(80) ,
     description text );
 
-CREATE TABLE books (
+CREATE TABLE livres (
     id INT AUTO_INCREMENT PRIMARY KEY ,
-    title VARCHAR(150)  ,
-    author VARCHAR(100)  ,
-    publisher VARCHAR(100),
-    year INT ,
-    quantity INT ,
+    titre VARCHAR(150)  ,
+    auteur VARCHAR(100)  ,
+    editeur VARCHAR(100),
+    annee INT ,
+    isbn VARCHAR(20),
+    couverture  VARCHAR(255),
+    nb_examplaires INT NOT NULL DEFAULT 1,
+    nb_disponibles INT NOT NULL DEFAULT 1,
     category_id INT ,
+    date_ajout DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
 CREATE TABLE reservations(
     id INT AUTO_INCREMENT PRIMARY KEY ,
-    user_id INT,
-    book_id INT,
+    utilisateur_id INT,
+    livre_id INT,
     reservation_date DATE ,
     status VARCHAR(20),
-    FOREIGN KEY(user_id) REFERENCES users(id),
-    FOREIGN KEY(book_id) REFERENCES books(id)
+    FOREIGN KEY(utilisateur_id) REFERENCES utilisateurs(id),
+    FOREIGN KEY(livre_id) REFERENCES livres(id)
 );
 
-CREATE TABLE leans(
+CREATE TABLE emprunts(
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT,
-    book_id INT,
+    utilisateur_id INT,
+    livre_id INT,
     borrow_date DATE ,
     return_date DATE,
     status VARCHAR(20),
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (book_id) REFERENCES books(id)
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id),
+    FOREIGN KEY (livre_id) REFERENCES livres(id)
 );
 
 CREATE TABLE messages (
     id INT AUTO_INCREMENT PRIMARY KEY ,
-    name VARCHAR(50),
-    email VARCHAR(50),
-    subject VARCHAR(100),
-    message TEXT 
+    nom VARCHAR(100),
+    email VARCHAR(100),
+    sujet VARCHAR(150),
+    message TEXT ,
+    date_envoi DATETIME NOT NULL DEFUALT CURRENT_TIMESTAMP
 
 );
 
