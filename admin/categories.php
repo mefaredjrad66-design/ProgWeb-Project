@@ -1,10 +1,17 @@
 <?php
 $pdo = new PDO('mysql:host=localhost;dbname=bibliouniv;charset=utf8mb4', 'root', '');
+$erreur = '';
 if (isset($_POST['delete_id'])) {
-    $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM livres WHERE categorie_id = ?');
     $stmt->execute([$_POST['delete_id']]);
-    header('Location: categories.php');
-    exit;
+    if ($stmt->fetchColumn() > 0) {
+        $erreur = 'Impossible de supprimer : cette catégorie contient des livres.';
+    } else {
+        $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
+        $stmt->execute([$_POST['delete_id']]);
+        header('Location: categories.php');
+        exit;
+    }
 }
 if (isset($_POST['update_id']) && !empty(trim($_POST['name']))) {
     $stmt = $pdo->prepare('UPDATE categories SET nom = ? WHERE id = ?');
@@ -12,7 +19,7 @@ if (isset($_POST['update_id']) && !empty(trim($_POST['name']))) {
     header('Location: categories.php');
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name']))) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name'] ?? ''))) {
     $stmt = $pdo->prepare('INSERT INTO categories (nom) VALUES (?)');
     $stmt->execute([trim($_POST['name'])]);
     header('Location: categories.php');
@@ -21,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name']))) {
 $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 ?>
 <h1>Catégories</h1>
+<p style="color:red"><?= htmlspecialchars($erreur) ?></p>
 <form method="post">
   <input name="name" required>
   <button>Ajouter</button>
