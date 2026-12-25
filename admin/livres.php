@@ -28,4 +28,4 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
   <li><?= htmlspecialchars($l['titre']) ?> (<?= htmlspecialchars($l['categorie']) ?>)</li>
 <?php endforeach; ?>
 </ul>
-<?php include '../includes/header.php'; ?>
+<?php include '../includes/footer.php'; ?>
