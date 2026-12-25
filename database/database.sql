@@ -62,7 +62,7 @@ CREATE TABLE messages (
     email VARCHAR(100),
     sujet VARCHAR(150),
     message TEXT ,
-    date_envoi DATETIME NOT NULL DEFUALT CURRENT_TIMESTAMP
+    date_envoi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 
 );
 
