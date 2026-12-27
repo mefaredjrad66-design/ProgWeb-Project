@@ -14,8 +14,8 @@ if (!empty($_FILES['couverture']['name'])) {
     }
 }
 if (isset($_POST['update_id']) && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
-    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_exemplaires = ?, couverture = COALESCE(?, couverture) WHERE id = ?');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $couverture, $_POST['update_id']]);
+    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_disponibles = GREATEST(0, nb_disponibles + ? - nb_exemplaires), nb_exemplaires = ?, couverture = COALESCE(?, couverture) WHERE id = ?');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture, $_POST['update_id']]);
     header('Location: livres.php');
     exit;
 }
@@ -26,8 +26,8 @@ if (isset($_GET['edit'])) {
     $edit = $stmt->fetch();
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
-    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires, couverture) VALUES (?, ?, ?, ?, ?)');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $couverture]);
+    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires, nb_disponibles, couverture) VALUES (?, ?, ?, ?, ?, ?)');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture]);
     header('Location: livres.php');
     exit;
 }
