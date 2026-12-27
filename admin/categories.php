@@ -1,6 +1,5 @@
 <?php
-$pdo = new PDO('mysql:host=localhost;dbname=bibliouniv;charset=utf8mb4', 'root', '');
-$erreur = '';
+require __DIR__ . '/../includes/db.php';$erreur = '';
 if (isset($_POST['delete_id'])) {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM livres WHERE categorie_id = ?');
     $stmt->execute([$_POST['delete_id']]);

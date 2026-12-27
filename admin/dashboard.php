@@ -1,6 +1,5 @@
 <?php
-$pdo = new PDO('mysql:host=localhost;dbname=bibliouniv;charset=utf8mb4', 'root', '');
-$nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
+require __DIR__ . '/../includes/db.php';$nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
 $nbCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
 $stats = $pdo->query('SELECT categories.nom, COUNT(livres.id) AS total
     FROM categories LEFT JOIN livres ON livres.categorie_id = categories.id
