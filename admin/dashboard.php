@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';$nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
 $nbCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
 $stats = $pdo->query('SELECT categories.nom, COUNT(livres.id) AS total

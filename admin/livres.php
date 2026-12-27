@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';$erreur = '';
 $couverture = null;
 if (!empty($_FILES['couverture']['name'])) {

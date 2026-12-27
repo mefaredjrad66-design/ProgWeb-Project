@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';$erreur = '';
 if (isset($_POST['delete_id'])) {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM livres WHERE categorie_id = ?');
