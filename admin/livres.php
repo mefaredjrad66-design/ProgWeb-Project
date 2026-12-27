@@ -13,9 +13,13 @@ if (!empty($_FILES['couverture']['name'])) {
         move_uploaded_file($f['tmp_name'], __DIR__ . '/../assets/uploads/' . $couverture);
     }
 }
+$editeur = trim($_POST['editeur'] ?? '');
+$annee = !empty($_POST['annee']) ? (int) $_POST['annee'] : null;
+$isbn = trim($_POST['isbn'] ?? '');
+$resume = trim($_POST['resume'] ?? '');
 if (isset($_POST['update_id']) && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
-    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_disponibles = GREATEST(0, nb_disponibles + ? - nb_exemplaires), nb_exemplaires = ?, couverture = COALESCE(?, couverture) WHERE id = ?');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture, $_POST['update_id']]);
+    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_disponibles = GREATEST(0, nb_disponibles + ? - nb_exemplaires), nb_exemplaires = ?, couverture = COALESCE(?, couverture), editeur = ?, annee = ?, isbn = ?, resume = ? WHERE id = ?');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture, $editeur, $annee, $isbn, $resume, $_POST['update_id']]);
     header('Location: livres.php');
     exit;
 }
@@ -26,8 +30,8 @@ if (isset($_GET['edit'])) {
     $edit = $stmt->fetch();
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
-    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires, nb_disponibles, couverture) VALUES (?, ?, ?, ?, ?, ?)');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture]);
+    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires, nb_disponibles, couverture, editeur, annee, isbn, resume) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture, $editeur, $annee, $isbn, $resume]);
     header('Location: livres.php');
     exit;
 }
@@ -50,6 +54,10 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
     <?php endforeach; ?>
   </select>
   <input type="number" name="nb_exemplaires" min="0" required value="<?= $edit['nb_exemplaires'] ?? 1 ?>">
+  <input name="editeur" placeholder="Éditeur" value="<?= htmlspecialchars($edit['editeur'] ?? '') ?>">
+<input type="number" name="annee" placeholder="Année" value="<?= htmlspecialchars($edit['annee'] ?? '') ?>">
+<input name="isbn" placeholder="ISBN" maxlength="20" value="<?= htmlspecialchars($edit['isbn'] ?? '') ?>">
+<textarea name="resume" placeholder="Résumé"><?= htmlspecialchars($edit['resume'] ?? '') ?></textarea>
   <input type="file" name="couverture" accept="image/jpeg,image/png">
   <button><?= $edit ? 'Modifier' : 'Ajouter' ?></button>
 </form>
