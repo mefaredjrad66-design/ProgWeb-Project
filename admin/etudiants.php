@@ -20,11 +20,13 @@ $etudiants = $stmt->fetchAll();
 
 include '../includes/header.php';
 ?>
+<main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Étudiants</h1>
 <form method="get">
   <input name="q" placeholder="Nom ou matricule" value="<?= htmlspecialchars($q) ?>">
   <button>Rechercher</button>
 </form>
+<div style="overflow-x:auto;">
 <table class="table">
   <tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>État</th><th></th></tr>
   <?php foreach ($etudiants as $e): ?>
@@ -42,4 +44,6 @@ include '../includes/header.php';
   </tr>
   <?php endforeach; ?>
 </table>
+</div>
+</main>
 <?php include '../includes/footer.php'; ?>

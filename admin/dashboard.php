@@ -11,6 +11,7 @@ $stats = $pdo->query('SELECT categories.nom, COUNT(livres.id) AS total
     GROUP BY categories.id, categories.nom')->fetchAll();
 include '../includes/header.php';
 ?>
+<main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Dashboard</h1>
 <p>Livres : <?= $nbLivres ?></p>
 <p>Catégories : <?= $nbCategories ?></p>
@@ -21,6 +22,7 @@ include '../includes/header.php';
 <div style="max-width:600px">
   <canvas id="graphe"></canvas>
 </div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 new Chart(document.getElementById('graphe'), {

@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name'] ?? '')))
 $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 ?>
 <?php include '../includes/header.php'; ?>
+<main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Catégories</h1>
 <?php $messages = ['ajout' => 'Catégorie ajoutée.', 'modif' => 'Catégorie modifiée.', 'suppr' => 'Catégorie supprimée.']; ?>
 <p style="color:green"><?= htmlspecialchars($messages[$_GET['msg'] ?? ''] ?? '') ?></p>
@@ -55,4 +56,5 @@ $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 </li>
 <?php endforeach; ?>
 </ul>
+</main>
 <?php include '../includes/footer.php'; ?>

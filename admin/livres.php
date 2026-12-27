@@ -40,6 +40,7 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
     FROM livres JOIN categories ON livres.categorie_id = categories.id')->fetchAll();
 ?>
 <?php include '../includes/header.php'; ?>
+<main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Livres</h1>
 <?php $messages = ['ajout' => 'Livre ajouté.', 'modif' => 'Livre modifié.']; ?>
 <p id="msg" style="color:green"><?= htmlspecialchars($messages[$_GET['msg'] ?? ''] ?? '') ?></p>
@@ -74,6 +75,7 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
 </li>
 <?php endforeach; ?>
 </ul>
+</main>
 <script>
 document.querySelectorAll('.btn-supprimer').forEach(btn => {
   btn.addEventListener('click', async () => {
