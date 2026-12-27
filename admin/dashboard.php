@@ -3,7 +3,9 @@ require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';$nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
 $nbCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
 $nbEtudiants = $pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'etudiant'")->fetchColumn();
-$nbEmprunts = $pdo->query('SELECT COUNT(*) FROM emprunts')->fetchColumn();
+$nbEmprunts = $pdo->query('SELECT COUNT(*) FROM emprunts WHERE date_retour_effective IS NULL')->fetchColumn();
+$nbRetards = $pdo->query('SELECT COUNT(*) FROM emprunts WHERE date_retour_effective IS NULL AND date_retour_prevue < CURDATE()')->fetchColumn();
+$nbReservations = $pdo->query("SELECT COUNT(*) FROM reservations WHERE statut = 'en_attente'")->fetchColumn();
 $stats = $pdo->query('SELECT categories.nom, COUNT(livres.id) AS total
     FROM categories LEFT JOIN livres ON livres.categorie_id = categories.id
     GROUP BY categories.id, categories.nom')->fetchAll();
@@ -13,7 +15,9 @@ include '../includes/header.php';
 <p>Livres : <?= $nbLivres ?></p>
 <p>Catégories : <?= $nbCategories ?></p>
 <p>Étudiants : <?= $nbEtudiants ?></p>
-<p>Emprunts : <?= $nbEmprunts ?></p>
+<p>Emprunts en cours : <?= $nbEmprunts ?></p>
+<p>Retards : <?= $nbRetards ?></p>
+<p>Réservations en attente : <?= $nbReservations ?></p>
 <div style="max-width:600px">
   <canvas id="graphe"></canvas>
 </div>
