@@ -9,35 +9,39 @@ if (isset($_POST['delete_id'])) {
     } else {
         $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
         $stmt->execute([$_POST['delete_id']]);
-        header('Location: categories.php');
+        header('Location: categories.php?msg=suppr');
         exit;
     }
 }
 if (isset($_POST['update_id']) && !empty(trim($_POST['name']))) {
-    $stmt = $pdo->prepare('UPDATE categories SET nom = ? WHERE id = ?');
-    $stmt->execute([trim($_POST['name']), $_POST['update_id']]);
-    header('Location: categories.php');
+    $stmt = $pdo->prepare('UPDATE categories SET nom = ?, description = ? WHERE id = ?');
+    $stmt->execute([trim($_POST['name']), trim($_POST['description'] ?? ''), $_POST['update_id']]);
+    header('Location: categories.php?msg=modif');
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['name'] ?? ''))) {
-    $stmt = $pdo->prepare('INSERT INTO categories (nom) VALUES (?)');
-    $stmt->execute([trim($_POST['name'])]);
-    header('Location: categories.php');
+    $stmt = $pdo->prepare('INSERT INTO categories (nom, description) VALUES (?, ?)');
+    $stmt->execute([trim($_POST['name']), trim($_POST['description'] ?? '')]);
+    header('Location: categories.php?msg=ajout');
     exit;
 }
 $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 ?>
 <?php include '../includes/header.php'; ?>
 <h1>Catégories</h1>
+<?php $messages = ['ajout' => 'Catégorie ajoutée.', 'modif' => 'Catégorie modifiée.', 'suppr' => 'Catégorie supprimée.']; ?>
+<p style="color:green"><?= htmlspecialchars($messages[$_GET['msg'] ?? ''] ?? '') ?></p>
 <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
 <form method="post">
   <input name="name" required>
+  <input name="description" placeholder="Description">
   <button>Ajouter</button>
 </form>
 <ul>
 <?php foreach ($categories as $c): ?>
   <li>
   <?= htmlspecialchars($c['nom']) ?>
+  <small><?= htmlspecialchars($c['description'] ?? '') ?></small>
   <form method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')">
     <input type="hidden" name="delete_id" value="<?= $c['id'] ?>">
     <button>Supprimer</button>
@@ -45,6 +49,7 @@ $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
   <form method="post" style="display:inline">
   <input type="hidden" name="update_id" value="<?= $c['id'] ?>">
   <input name="name" value="<?= htmlspecialchars($c['nom']) ?>" required>
+  <input name="description" placeholder="Description" value="<?= htmlspecialchars($c['description'] ?? '') ?>">
   <button>Modifier</button>
 </form>
 </li>
