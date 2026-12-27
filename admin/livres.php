@@ -42,7 +42,7 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
 <?php foreach ($livres as $l): ?>
   <li>
   <?= htmlspecialchars($l['titre']) ?> (<?= htmlspecialchars($l['categorie']) ?>)
-  <a href="?edit=<?= $l['id'] ?>">Modifier</a> <button type="button" class="btn-supprimer" data-id="<?= $l['id'] ?>">Supprimer</button>
+  <a href="/ProgWeb-Project/admin/livres.php?edit=<?= $l['id'] ?>">Modifier</a> <button type="button" class="btn-supprimer" data-id="<?= $l['id'] ?>">Supprimer</button>
 </li>
 <?php endforeach; ?>
 </ul>
