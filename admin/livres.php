@@ -1,11 +1,5 @@
 <?php
 $pdo = new PDO('mysql:host=localhost;dbname=bibliouniv;charset=utf8mb4', 'root', '');
-if (isset($_POST['delete_id'])) {
-    $stmt = $pdo->prepare('DELETE FROM livres WHERE id = ?');
-    $stmt->execute([$_POST['delete_id']]);
-    header('Location: livres.php');
-    exit;
-}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['titre'] ?? ''))) {
     $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires) VALUES (?, ?, ?, ?)');
     $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires']]);
@@ -33,11 +27,21 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
 <?php foreach ($livres as $l): ?>
   <li>
   <?= htmlspecialchars($l['titre']) ?> (<?= htmlspecialchars($l['categorie']) ?>)
-  <form method="post" style="display:inline" onsubmit="return confirm('Supprimer ?')">
-    <input type="hidden" name="delete_id" value="<?= $l['id'] ?>">
-    <button>Supprimer</button>
-  </form>
+  <button type="button" class="btn-supprimer" data-id="<?= $l['id'] ?>">Supprimer</button>
 </li>
 <?php endforeach; ?>
 </ul>
+<script>
+document.querySelectorAll('.btn-supprimer').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (!confirm('Supprimer ?')) return;
+    const data = new FormData();
+    data.append('id', btn.dataset.id);
+    const res = await fetch('/ProgWeb-Project/ajax/supprimer_livre.php', { method: 'POST', body: data });
+    const json = await res.json();
+    if (json.ok) btn.closest('li').remove();
+    else alert('Erreur');
+  });
+});
+</script>
 <?php include '../includes/footer.php'; ?>
