@@ -73,8 +73,7 @@ document.querySelectorAll('.btn-supprimer').forEach(btn => {
     const res = await fetch('/ProgWeb-Project/ajax/supprimer_livre.php', { method: 'POST', body: data });
     const json = await res.json();
     if (json.ok) btn.closest('li').remove();
-    else alert('Erreur');
-  });
+    else alert(json.message || 'Erreur');  });
 });
 </script>
 <?php include '../includes/footer.php'; ?>
