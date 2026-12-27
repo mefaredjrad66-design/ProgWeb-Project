@@ -2,6 +2,8 @@
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';$nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
 $nbCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
+$nbEtudiants = $pdo->query("SELECT COUNT(*) FROM utilisateurs WHERE role = 'etudiant'")->fetchColumn();
+$nbEmprunts = $pdo->query('SELECT COUNT(*) FROM emprunts')->fetchColumn();
 $stats = $pdo->query('SELECT categories.nom, COUNT(livres.id) AS total
     FROM categories LEFT JOIN livres ON livres.categorie_id = categories.id
     GROUP BY categories.id, categories.nom')->fetchAll();
@@ -10,6 +12,8 @@ include '../includes/header.php';
 <h1>Dashboard</h1>
 <p>Livres : <?= $nbLivres ?></p>
 <p>Catégories : <?= $nbCategories ?></p>
+<p>Étudiants : <?= $nbEtudiants ?></p>
+<p>Emprunts : <?= $nbEmprunts ?></p>
 <div style="max-width:600px">
   <canvas id="graphe"></canvas>
 </div>
