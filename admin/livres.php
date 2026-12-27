@@ -1,8 +1,21 @@
 <?php
 $pdo = new PDO('mysql:host=localhost;dbname=bibliouniv;charset=utf8mb4', 'root', '');
-if (isset($_POST['update_id']) && !empty(trim($_POST['titre'] ?? ''))) {
-    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_exemplaires = ? WHERE id = ?');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['update_id']]);
+$erreur = '';
+$couverture = null;
+if (!empty($_FILES['couverture']['name'])) {
+    $f = $_FILES['couverture'];
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
+    $type = $f['error'] === 0 ? mime_content_type($f['tmp_name']) : '';
+    if (!isset($types[$type]) || $f['size'] > 2 * 1024 * 1024) {
+        $erreur = 'Image invalide : JPG ou PNG, 2 Mo maximum.';
+    } else {
+        $couverture = uniqid() . '.' . $types[$type];
+        move_uploaded_file($f['tmp_name'], __DIR__ . '/../assets/uploads/' . $couverture);
+    }
+}
+if (isset($_POST['update_id']) && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
+    $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_exemplaires = ?, couverture = COALESCE(?, couverture) WHERE id = ?');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $couverture, $_POST['update_id']]);
     header('Location: livres.php');
     exit;
 }
@@ -12,9 +25,9 @@ if (isset($_GET['edit'])) {
     $stmt->execute([(int) $_GET['edit']]);
     $edit = $stmt->fetch();
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['titre'] ?? ''))) {
-    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires) VALUES (?, ?, ?, ?)');
-    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires']]);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
+    $stmt = $pdo->prepare('INSERT INTO livres (titre, auteur, categorie_id, nb_exemplaires, couverture) VALUES (?, ?, ?, ?, ?)');
+    $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $couverture]);
     header('Location: livres.php');
     exit;
 }
@@ -24,7 +37,8 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
 ?>
 <?php include '../includes/header.php'; ?>
 <h1>Livres</h1>
-<form method="post">
+<p style="color:red"><?= htmlspecialchars($erreur) ?></p>
+<form method="post" enctype="multipart/form-data">
   <?php if ($edit): ?>
     <input type="hidden" name="update_id" value="<?= $edit['id'] ?>">
   <?php endif; ?>
@@ -36,11 +50,15 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
     <?php endforeach; ?>
   </select>
   <input type="number" name="nb_exemplaires" min="0" required value="<?= $edit['nb_exemplaires'] ?? 1 ?>">
+  <input type="file" name="couverture" accept="image/jpeg,image/png">
   <button><?= $edit ? 'Modifier' : 'Ajouter' ?></button>
 </form>
 <ul>
 <?php foreach ($livres as $l): ?>
   <li>
+    <?php if (!empty($l['couverture'])): ?>
+  <img src="/ProgWeb-Project/assets/uploads/<?= htmlspecialchars($l['couverture']) ?>" width="50" alt="">
+<?php endif; ?>
   <?= htmlspecialchars($l['titre']) ?> (<?= htmlspecialchars($l['categorie']) ?>)
   <a href="/ProgWeb-Project/admin/livres.php?edit=<?= $l['id'] ?>">Modifier</a> <button type="button" class="btn-supprimer" data-id="<?= $l['id'] ?>">Supprimer</button>
 </li>
