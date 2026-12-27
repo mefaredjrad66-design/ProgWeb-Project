@@ -6,12 +6,12 @@ CREATE DATABASE IF NOT EXISTS bibliouniv;
     id INT AUTO_INCREMENT PRIMARY KEY , 
     nom VARCHAR(50)  ,
     prenom VARCHAR(50)  ,
-    matricule VARCHAR(20) ,
+    matricule VARCHAR(20) UNIQUE,
     groupe VARCHAR(10),
     email VARCHAR(100) UNIQUE,
-    mode_de_passe VARCHAR(250),
-    role VARCHAR(20),
-    active TINYINT(1) NOT NULL DEFAULT 0
+    mot_de_passe VARCHAR(250),
+    role ENUM('admin' ,'etudiant') DEFAULT 'etudiant',
+    actif TINYINT(1) NOT NULL DEFAULT 1
     
  );
 
@@ -28,19 +28,19 @@ CREATE TABLE livres (
     annee INT ,
     isbn VARCHAR(20),
     couverture  VARCHAR(255),
-    nb_examplaires INT NOT NULL DEFAULT 1,
+    nb_exemplaires INT NOT NULL DEFAULT 1,
     nb_disponibles INT NOT NULL DEFAULT 1,
-    category_id INT ,
+    categorie_id INT ,
     date_ajout DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (category_id) REFERENCES categories(id)
+    FOREIGN KEY (categorie_id) REFERENCES categories(id)
 );
 
 CREATE TABLE reservations(
     id INT AUTO_INCREMENT PRIMARY KEY ,
     utilisateur_id INT,
     livre_id INT,
-    reservation_date DATE ,
-    status VARCHAR(20),
+    date_reservation DATE ,
+    statut VARCHAR(20),
     FOREIGN KEY(utilisateur_id) REFERENCES utilisateurs(id),
     FOREIGN KEY(livre_id) REFERENCES livres(id)
 );
@@ -49,9 +49,10 @@ CREATE TABLE emprunts(
     id INT AUTO_INCREMENT PRIMARY KEY,
     utilisateur_id INT,
     livre_id INT,
-    borrow_date DATE ,
-    return_date DATE,
-    status VARCHAR(20),
+    date_emprunt DATE ,
+    date_retour_prevue DATE ,
+    date_retour_effective DATE ,
+    statut VARCHAR(20),
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id),
     FOREIGN KEY (livre_id) REFERENCES livres(id)
 );
