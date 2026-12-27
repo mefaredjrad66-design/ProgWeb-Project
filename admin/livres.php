@@ -57,8 +57,7 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
   <input name="editeur" placeholder="Éditeur" value="<?= htmlspecialchars($edit['editeur'] ?? '') ?>">
 <input type="number" name="annee" placeholder="Année" value="<?= htmlspecialchars($edit['annee'] ?? '') ?>">
 <input name="isbn" placeholder="ISBN" maxlength="20" value="<?= htmlspecialchars($edit['isbn'] ?? '') ?>">
-<textarea name="resume" placeholder="Résumé"><?= htmlspecialchars($edit['resume'] ?? '') ?></textarea>
-  <input type="file" name="couverture" accept="image/jpeg,image/png">
+<textarea name="resume" placeholder="Résumé" rows="4" style="display:block; width:100%; max-width:600px; margin:10px 0; padding:8px;"><?= htmlspecialchars($edit['resume'] ?? '') ?></textarea>  <input type="file" name="couverture" accept="image/jpeg,image/png">
   <button><?= $edit ? 'Modifier' : 'Ajouter' ?></button>
 </form>
 <ul>
