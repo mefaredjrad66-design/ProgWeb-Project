@@ -29,6 +29,7 @@
     </li>
     </ul>
     <a class="btn-login" href="auth/login.php">Log in</a>
+    <a class="btn-register" href="auth/register.php">Register</a>
     </div>
     </div>
     </nav>
