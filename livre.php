@@ -1,71 +1,115 @@
+
 <?php
 require_once('includes/db.php');
 
-$id = isset($_GET['id']) ? $_GET['id'] : null;
+$id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 
 include('includes/header.php');
 ?>
+
 <main class="container">
+
     <div class="book-details">
 
-<?php if ($id !== null): ?>
+        <?php if ($id !== null && $id > 0): ?>
 
-    <?php
-    $sql = "SELECT * FROM livres WHERE id = :id";
+            <?php
+            $sql = "SELECT livres.*, categories.nom AS categorie
+                    FROM livres
+                    LEFT JOIN categories ON livres.categorie_id = categories.id
+                    WHERE livres.id = :id";
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        'id' => $id
-    ]);
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                'id' => $id
+            ]);
 
-    $book = $stmt->fetch();
-    if ($book) {
-    ?>
+            $book = $stmt->fetch();
+            ?>
 
-<h1><?php echo htmlspecialchars($book['titre']); ?></h1>
+            <?php if ($book): ?>
 
-<table class="table book-info">
-    <tr>
-        <th>Author</th>
-        <td><?php echo htmlspecialchars($book['auteur']); ?></td>
-    </tr>
-    <tr>
-        <th>ISBN</th>
-        <td><?php echo htmlspecialchars($book['isbn']); ?></td>
-    </tr>
-    <tr>
-        <th>Publisher</th>
-        <td><?php echo htmlspecialchars($book['editeur']); ?></td>
-    </tr>
-    <tr>
-        <th>Publication Year</th>
-        <td><?php echo htmlspecialchars($book['annee']); ?></td>
-    </tr>
-    <tr>
-        <th>Total Copies</th>
-        <td><?php echo htmlspecialchars($book['nb_exemplaires']); ?></td>
-    </tr>
-    <tr>
-        <th>Available Copies</th>
-        <td><?php echo htmlspecialchars($book['nb_disponibles']); ?></td>
-    </tr>
-</table>
-<a href="catalogue.php" class="btn-details">
-    Back to Catalogue
-</a>
-<?php
-} else {
-    echo "<p>Book not found.</p>";
-}
-    ?>
+                <h1><?php echo htmlspecialchars($book['titre']); ?></h1>
 
-<?php else: ?>
+                <?php if (!empty($book['couverture'])): ?>
 
-    <p>No book ID provided.</p>
+                    <div class="details-cover">
+                        <img
+                            src="assets/uploads/<?php echo htmlspecialchars($book['couverture']); ?>"
+                            alt="<?php echo htmlspecialchars($book['titre']); ?>"
+                        >
+                    </div>
 
-<?php endif; ?>
+                <?php endif; ?>
+
+                <table class="table book-info">
+
+                    <tr>
+                        <th>Author</th>
+                        <td><?php echo htmlspecialchars($book['auteur'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>ISBN</th>
+                        <td><?php echo htmlspecialchars($book['isbn'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Publisher</th>
+                        <td><?php echo htmlspecialchars($book['editeur'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Publication Year</th>
+                        <td><?php echo htmlspecialchars($book['annee'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Category</th>
+                        <td><?php echo htmlspecialchars($book['categorie'] ?? 'Not specified'); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Total Copies</th>
+                        <td><?php echo htmlspecialchars($book['nb_exemplaires']); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Available Copies</th>
+                        <td><?php echo htmlspecialchars($book['nb_disponibles']); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Availability</th>
+                        <td>
+                            <?php if ($book['nb_disponibles'] > 0): ?>
+                                <span class="status available">Available</span>
+                            <?php else: ?>
+                                <span class="status unavailable">Unavailable</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+
+                </table>
+
+            <?php else: ?>
+
+                <p>Book not found.</p>
+
+            <?php endif; ?>
+
+        <?php else: ?>
+
+            <p>No book ID provided.</p>
+
+        <?php endif; ?>
+
+        <a href="catalogue.php" class="btn-details">
+            Back to Catalogue
+        </a>
 
     </div>
+
 </main>
 
 <?php

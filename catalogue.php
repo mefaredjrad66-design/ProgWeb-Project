@@ -3,6 +3,8 @@
 require_once('includes/db.php');
 
 $search = $_GET['q'] ?? '';
+$category = isset($_GET['category']) ? (int) $_GET['category'] : 0;
+$availability = $_GET['availability'] ?? '';
 
 $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
 
@@ -10,21 +12,41 @@ if ($page < 1) {
     $page = 1;
 }
 
-$limit = 6;
+$limit = 9;
 $offset = ($page - 1) * $limit;
 
-$countSql = "SELECT COUNT(*) FROM livres
-              WHERE titre LIKE :search1
-              OR auteur LIKE :search2
-              OR isbn LIKE :search3";
+$conditions = [];
+$params = [];
+
+if ($search !== '') {
+    $conditions[] = "(titre LIKE :search1 OR auteur LIKE :search2 OR isbn LIKE :search3)";
+
+    $params['search1'] = "%$search%";
+    $params['search2'] = "%$search%";
+    $params['search3'] = "%$search%";
+}
+
+if ($category > 0) {
+    $conditions[] = "categorie_id = :category";
+    $params['category'] = $category;
+}
+
+if ($availability === 'available') {
+    $conditions[] = "nb_disponibles > 0";
+} elseif ($availability === 'unavailable') {
+    $conditions[] = "nb_disponibles = 0";
+}
+
+$where = '';
+
+if (!empty($conditions)) {
+    $where = "WHERE " . implode(" AND ", $conditions);
+}
+
+$countSql = "SELECT COUNT(*) FROM livres $where";
 
 $countStmt = $pdo->prepare($countSql);
-
-$countStmt->execute([
-    'search1' => "%$search%",
-    'search2' => "%$search%",
-    'search3' => "%$search%"
-]);
+$countStmt->execute($params);
 
 $totalBooks = $countStmt->fetchColumn();
 
@@ -36,23 +58,25 @@ if ($totalPages > 0 && $page > $totalPages) {
 }
 
 $sql = "SELECT * FROM livres
-        WHERE titre LIKE :search1
-        OR auteur LIKE :search2
-        OR isbn LIKE :search3
+        $where
         ORDER BY date_ajout DESC
         LIMIT :limit OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
 
-$stmt->bindValue(':search1', "%$search%", PDO::PARAM_STR);
-$stmt->bindValue(':search2', "%$search%", PDO::PARAM_STR);
-$stmt->bindValue(':search3', "%$search%", PDO::PARAM_STR);
+foreach ($params as $key => $value) {
+    $stmt->bindValue(":$key", $value);
+}
+
 $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
 $stmt->execute();
 
 $books = $stmt->fetchAll();
+
+$categoryStmt = $pdo->query("SELECT * FROM categories ORDER BY nom ASC");
+$categories = $categoryStmt->fetchAll();
 
 include('includes/header.php');
 ?>
@@ -61,7 +85,7 @@ include('includes/header.php');
 
     <h1 class="section-title">Catalogue</h1>
 
-    <form action="" method="get" class="search-form">
+    <form action="catalogue.php" method="get" class="filter-form">
 
         <input
             type="text"
@@ -70,6 +94,37 @@ include('includes/header.php');
             placeholder="Search by title, author or ISBN..."
             value="<?php echo htmlspecialchars($search); ?>"
         >
+
+        <select name="category" class="form-select">
+
+            <option value="0">All Categories</option>
+
+            <?php foreach ($categories as $item): ?>
+
+                <option
+                    value="<?php echo $item['id']; ?>"
+                    <?php echo ($category == $item['id']) ? 'selected' : ''; ?>
+                >
+                    <?php echo htmlspecialchars($item['nom']); ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <select name="availability" class="form-select">
+
+            <option value="">All Books</option>
+
+            <option value="available" <?php echo ($availability === 'available') ? 'selected' : ''; ?>>
+                Available
+            </option>
+
+            <option value="unavailable" <?php echo ($availability === 'unavailable') ? 'selected' : ''; ?>>
+                Unavailable
+            </option>
+
+        </select>
 
         <button type="submit" class="btn-search">
             Search
@@ -112,41 +167,27 @@ include('includes/header.php');
 
                     <div class="book-body">
 
-                        <h3>
-                            <?php echo htmlspecialchars($book['titre']); ?>
-                        </h3>
+                        <h3><?php echo htmlspecialchars($book['titre']); ?></h3>
 
-                        <p>
-                            <?php echo htmlspecialchars($book['auteur']); ?>
-                        </p>
+                        <p><?php echo htmlspecialchars($book['auteur']); ?></p>
 
-                        <p>
-                            ISBN: <?php echo htmlspecialchars($book['isbn']); ?>
-                        </p>
+                        <p>ISBN: <?php echo htmlspecialchars($book['isbn']); ?></p>
 
                         <?php if ($book['nb_disponibles'] > 0): ?>
 
-                            <p class="status available">
-                                Available
-                            </p>
+                            <p class="status available">● Available</p>
 
                         <?php else: ?>
 
-                            <p class="status unavailable">
-                                Unavailable
-                            </p>
+                            <p class="status unavailable">● Unavailable</p>
 
                         <?php endif; ?>
 
-                        <a
-                            href="livre.php?id=<?php echo $book['id']; ?>"
-                            class="btn-details"
-                        >
+                        <a href="livre.php?id=<?php echo $book['id']; ?>" class="btn-details">
                             View Details
                         </a>
 
                     </div>
-
                 </div>
 
             <?php endforeach; ?>
@@ -159,9 +200,22 @@ include('includes/header.php');
 
         <div class="pagination">
 
+            <?php
+            $queryParams = [
+                'q' => $search,
+                'category' => $category,
+                'availability' => $availability
+            ];
+            ?>
+
             <?php if ($page > 1): ?>
 
-                <a href="?q=<?php echo urlencode($search); ?>&page=<?php echo $page - 1; ?>">
+                <?php
+                $queryParams['page'] = $page - 1;
+                $previousUrl = '?' . http_build_query($queryParams);
+                ?>
+
+                <a href="<?php echo htmlspecialchars($previousUrl); ?>">
                     Previous
                 </a>
 
@@ -169,8 +223,13 @@ include('includes/header.php');
 
             <?php for ($i = 1; $i <= $totalPages; $i++): ?>
 
+                <?php
+                $queryParams['page'] = $i;
+                $pageUrl = '?' . http_build_query($queryParams);
+                ?>
+
                 <a
-                    href="?q=<?php echo urlencode($search); ?>&page=<?php echo $i; ?>"
+                    href="<?php echo htmlspecialchars($pageUrl); ?>"
                     class="<?php echo ($i == $page) ? 'active' : ''; ?>"
                 >
                     <?php echo $i; ?>
@@ -180,7 +239,12 @@ include('includes/header.php');
 
             <?php if ($page < $totalPages): ?>
 
-                <a href="?q=<?php echo urlencode($search); ?>&page=<?php echo $page + 1; ?>">
+                <?php
+                $queryParams['page'] = $page + 1;
+                $nextUrl = '?' . http_build_query($queryParams);
+                ?>
+
+                <a href="<?php echo htmlspecialchars($nextUrl); ?>">
                     Next
                 </a>
 
