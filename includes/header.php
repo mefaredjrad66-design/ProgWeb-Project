@@ -29,8 +29,10 @@
     <a class="nav-link contact" href="contact.php">Contact</a>
     </li>
     </ul>
-    <a class="btn-login" href="auth/login.php">Log in</a>
-    <a class="btn-register" href="auth/register.php">Register</a>
+<a class="btn-login" href="auth/login.php">Log in</a>
+<a href="auth/register.php" class="btn btn-warning ms-2">
+    Register
+</a>
     </div>
     </div>
     </nav>
