@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <base href="/ProgWeb-Project/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BiblioUniv</title>
@@ -28,7 +29,10 @@
     <a class="nav-link contact" href="contact.php">Contact</a>
     </li>
     </ul>
-    <a class="btn-login" href="auth/login.php">Log in</a>
+<a class="btn-login" href="auth/login.php">Log in</a>
+<a href="auth/register.php" class="btn btn-warning ms-2">
+    Register
+</a>
     </div>
     </div>
     </nav>
