@@ -33,7 +33,9 @@ if (isset($_POST['id'], $_POST['action'])) {
         $stmt = $pdo->prepare("SELECT COUNT(*) AS actifs, SUM(date_retour_prevue < CURDATE()) AS retards FROM emprunts WHERE utilisateur_id = ? AND statut <> 'rendu'");
         $stmt->execute([$res['utilisateur_id']]);
         $r = $stmt->fetch();
-        if ($r['actifs'] >= 3) throw new DomainException('Limite de 3 emprunts atteinte.');
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE utilisateur_id = ? AND statut = 'en_attente' AND id <> ?");
+        $stmt->execute([$res['utilisateur_id'], $_POST['id']]);
+        if ($r['actifs'] + $stmt->fetchColumn() >= 3) throw new DomainException('Limite de 3 réservations et emprunts atteinte.');
         if ($r['retards'] > 0) throw new DomainException('Cet étudiant a un emprunt en retard.');
 
         $stmt = $pdo->prepare('UPDATE livres SET nb_disponibles = nb_disponibles - 1 WHERE id = ? AND nb_disponibles > 0');
