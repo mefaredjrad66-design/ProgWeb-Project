@@ -18,6 +18,23 @@ $editeur = trim($_POST['editeur'] ?? '');
 $annee = !empty($_POST['annee']) ? (int) $_POST['annee'] : null;
 $isbn = trim($_POST['isbn'] ?? '');
 $resume = trim($_POST['resume'] ?? '');
+if (isset($_POST['titre'])) {
+    $pos = ['options' => ['min_range' => 1]];
+    $cat = filter_var($_POST['categorie_id'] ?? null, FILTER_VALIDATE_INT, $pos);
+    $nb = filter_var($_POST['nb_exemplaires'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+    $stmt = $pdo->prepare('SELECT id FROM categories WHERE id = ?');
+    $stmt->execute([$cat]);
+    if (!$cat || $nb === false || !$stmt->fetch()) {
+        $erreur = 'Données invalides.';
+    } elseif (isset($_POST['update_id'])) {
+        $id = filter_var($_POST['update_id'], FILTER_VALIDATE_INT, $pos);
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM emprunts WHERE livre_id = ? AND statut <> 'rendu'");
+        $stmt->execute([$id]);
+        if (!$id || $nb < $stmt->fetchColumn()) {
+            $erreur = 'ID invalide, ou moins d’exemplaires que de livres empruntés.';
+        }
+    }
+}
 if (isset($_POST['update_id']) && !empty(trim($_POST['titre'] ?? '')) && $erreur === '') {
     $stmt = $pdo->prepare('UPDATE livres SET titre = ?, auteur = ?, categorie_id = ?, nb_disponibles = GREATEST(0, nb_disponibles + ? - nb_exemplaires), nb_exemplaires = ?, couverture = COALESCE(?, couverture), editeur = ?, annee = ?, isbn = ?, resume = ? WHERE id = ?');
     $stmt->execute([trim($_POST['titre']), trim($_POST['auteur']), $_POST['categorie_id'], $_POST['nb_exemplaires'], $_POST['nb_exemplaires'], $couverture, $editeur, $annee, $isbn, $resume, $_POST['update_id']]);

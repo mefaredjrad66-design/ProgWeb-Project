@@ -27,7 +27,9 @@ if (isset($_POST['id'], $_POST['action'])) {
         $stmt->execute([$_POST['id']]);
         $res = $stmt->fetch();
         if (!$res) throw new DomainException('Réservation déjà traitée.');
-
+        $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE id = ? AND actif = 1 FOR UPDATE');
+        $stmt->execute([$res['utilisateur_id']]);
+        if (!$stmt->fetch()) throw new DomainException('Compte désactivé.');
         $stmt = $pdo->prepare("SELECT COUNT(*) AS actifs, SUM(date_retour_prevue < CURDATE()) AS retards FROM emprunts WHERE utilisateur_id = ? AND statut <> 'rendu'");
         $stmt->execute([$res['utilisateur_id']]);
         $r = $stmt->fetch();
@@ -47,9 +49,9 @@ if (isset($_POST['id'], $_POST['action'])) {
         $pdo->commit();
         header('Location: /ProgWeb-Project/admin/reservations.php');
         exit;
-    } catch (DomainException $e) {
-        $pdo->rollBack();
-        $erreur = $e->getMessage();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $erreur = $e instanceof DomainException ? $e->getMessage() : 'Erreur, veuillez réessayer.';
     }
 }
 
