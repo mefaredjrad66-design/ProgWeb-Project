@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
 
 // قبول أو رفض الحجز
+$erreur = '';
 if (isset($_POST['id'], $_POST['action'])) {
       if (!filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
         http_response_code(400);
@@ -13,11 +14,43 @@ if (isset($_POST['id'], $_POST['action'])) {
         http_response_code(400);
         exit('Action invalide.');
     }
-    $statut = $_POST['action'] === 'valider' ? 'validee' : 'refusee';
-    $stmt = $pdo->prepare("UPDATE reservations SET statut = ? WHERE id = ? AND statut = 'en_attente'");
-    $stmt->execute([$statut, $_POST['id']]);
-    header('Location: /ProgWeb-Project/admin/reservations.php');
-    exit;
+        if ($_POST['action'] === 'refuser') {
+        $stmt = $pdo->prepare("UPDATE reservations SET statut = 'refusee' WHERE id = ? AND statut = 'en_attente'");
+        $stmt->execute([$_POST['id']]);
+        header('Location: /ProgWeb-Project/admin/reservations.php');
+        exit;
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare("SELECT utilisateur_id, livre_id FROM reservations WHERE id = ? AND statut = 'en_attente' FOR UPDATE");
+        $stmt->execute([$_POST['id']]);
+        $res = $stmt->fetch();
+        if (!$res) throw new DomainException('Réservation déjà traitée.');
+
+        $stmt = $pdo->prepare("SELECT COUNT(*) AS actifs, SUM(date_retour_prevue < CURDATE()) AS retards FROM emprunts WHERE utilisateur_id = ? AND statut <> 'rendu'");
+        $stmt->execute([$res['utilisateur_id']]);
+        $r = $stmt->fetch();
+        if ($r['actifs'] >= 3) throw new DomainException('Limite de 3 emprunts atteinte.');
+        if ($r['retards'] > 0) throw new DomainException('Cet étudiant a un emprunt en retard.');
+
+        $stmt = $pdo->prepare('UPDATE livres SET nb_disponibles = nb_disponibles - 1 WHERE id = ? AND nb_disponibles > 0');
+        $stmt->execute([$res['livre_id']]);
+        if ($stmt->rowCount() !== 1) throw new DomainException('Livre indisponible.');
+
+        $stmt = $pdo->prepare("INSERT INTO emprunts (utilisateur_id, livre_id, date_emprunt, date_retour_prevue, statut) VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 14 DAY), 'en_cours')");
+        $stmt->execute([$res['utilisateur_id'], $res['livre_id']]);
+
+        $stmt = $pdo->prepare("UPDATE reservations SET statut = 'validee' WHERE id = ?");
+        $stmt->execute([$_POST['id']]);
+
+        $pdo->commit();
+        header('Location: /ProgWeb-Project/admin/reservations.php');
+        exit;
+    } catch (DomainException $e) {
+        $pdo->rollBack();
+        $erreur = $e->getMessage();
+    }
 }
 
 $reservations = $pdo->query('SELECT r.*, u.nom, u.prenom, l.titre
@@ -30,6 +63,7 @@ include '../includes/header.php';
 ?>
 <div class="container my-4">
 <h1>Réservations</h1>
+<p class="text-danger"><?= htmlspecialchars($erreur) ?></p>
 <table class="table">
   <tr><th>Étudiant</th><th>Livre</th><th>Date</th><th>Statut</th><th>Action</th></tr>
   <?php foreach ($reservations as $r): ?>
