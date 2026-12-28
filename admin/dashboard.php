@@ -20,6 +20,7 @@ include '../includes/header.php';
   <a href="/ProgWeb-Project/admin/reservations.php">Réservations</a> |
   <a href="/ProgWeb-Project/admin/emprunts.php">Emprunts</a> |
   <a href="/ProgWeb-Project/admin/messages.php">Messages</a>
+  | <a href="/ProgWeb-Project/auth/logout.php" class="text-danger">Logout</a>
 </p>
 <p>Livres : <?= $nbLivres ?></p>
 <p>Catégories : <?= $nbCategories ?></p>
