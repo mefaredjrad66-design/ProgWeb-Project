@@ -55,6 +55,17 @@ include('includes/header.php');
                     </tr>
 
                     <tr>
+                        <th>Description</th>
+                        <td>
+                            <?php
+                            echo !empty($book['resume'])
+                                ? nl2br(htmlspecialchars($book['resume']))
+                                : 'No description available.';
+                            ?>
+                        </td>
+                    </tr>
+
+                    <tr>
                         <th>Publisher</th>
                         <td><?php echo htmlspecialchars($book['editeur'] ?? ''); ?></td>
                     </tr>

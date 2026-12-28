@@ -1,4 +1,8 @@
-
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+?>
 <?php
 require_once('includes/db.php');
 
@@ -85,17 +89,18 @@ include('includes/header.php');
 
     <h1 class="section-title">Catalogue</h1>
 
-    <form action="catalogue.php" method="get" class="filter-form">
+    <form action="catalogue.php" method="get" class="filter-form" id="catalogue-form">
 
         <input
             type="text"
             name="q"
+            id="search-input"
             class="search-input"
             placeholder="Search by title, author or ISBN..."
             value="<?php echo htmlspecialchars($search); ?>"
         >
 
-        <select name="category" class="form-select">
+        <select name="category" id="category-filter" class="form-select">
 
             <option value="0">All Categories</option>
 
@@ -112,7 +117,7 @@ include('includes/header.php');
 
         </select>
 
-        <select name="availability" class="form-select">
+        <select name="availability" id="availability-filter" class="form-select">
 
             <option value="">All Books</option>
 
@@ -132,11 +137,11 @@ include('includes/header.php');
 
     </form>
 
-    <p class="books-count">
+    <p class="books-count" id="books-count">
         Books Found: <?php echo $totalBooks; ?>
     </p>
 
-    <div class="books">
+    <div class="books" id="books-container">
 
         <?php if (empty($books)): ?>
 
@@ -196,65 +201,72 @@ include('includes/header.php');
 
     </div>
 
-    <?php if ($totalPages > 1): ?>
+    <div id="pagination-container">
 
-        <div class="pagination">
+        <?php if ($totalPages > 1): ?>
 
-            <?php
-            $queryParams = [
-                'q' => $search,
-                'category' => $category,
-                'availability' => $availability
-            ];
-            ?>
-
-            <?php if ($page > 1): ?>
+            <div class="pagination">
 
                 <?php
-                $queryParams['page'] = $page - 1;
-                $previousUrl = '?' . http_build_query($queryParams);
+                $queryParams = [
+                    'q' => $search,
+                    'category' => $category,
+                    'availability' => $availability
+                ];
                 ?>
 
-                <a href="<?php echo htmlspecialchars($previousUrl); ?>">
-                    Previous
-                </a>
+                <?php if ($page > 1): ?>
 
-            <?php endif; ?>
+                    <?php
+                    $queryParams['page'] = $page - 1;
+                    $previousUrl = '?' . http_build_query($queryParams);
+                    ?>
 
-            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                    <a href="#" data-page="<?php echo $page - 1; ?>">
+    Previous
+</a>
 
-                <?php
-                $queryParams['page'] = $i;
-                $pageUrl = '?' . http_build_query($queryParams);
-                ?>
+                <?php endif; ?>
 
-                <a
-                    href="<?php echo htmlspecialchars($pageUrl); ?>"
-                    class="<?php echo ($i == $page) ? 'active' : ''; ?>"
-                >
-                    <?php echo $i; ?>
-                </a>
+                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
 
-            <?php endfor; ?>
+                    <?php
+                    $queryParams['page'] = $i;
+                    $pageUrl = '?' . http_build_query($queryParams);
+                    ?>
 
-            <?php if ($page < $totalPages): ?>
+                    <a
+    href="#"
+    data-page="<?php echo $i; ?>"
+    class="<?php echo ($i == $page) ? 'active' : ''; ?>"
+>
+    <?php echo $i; ?>
+</a>
 
-                <?php
-                $queryParams['page'] = $page + 1;
-                $nextUrl = '?' . http_build_query($queryParams);
-                ?>
+                <?php endfor; ?>
 
-                <a href="<?php echo htmlspecialchars($nextUrl); ?>">
-                    Next
-                </a>
+                <?php if ($page < $totalPages): ?>
 
-            <?php endif; ?>
+                    <?php
+                    $queryParams['page'] = $page + 1;
+                    $nextUrl = '?' . http_build_query($queryParams);
+                    ?>
 
-        </div>
+                    <a href="#" data-page="<?php echo $page + 1; ?>">
+    Next
+</a>
 
-    <?php endif; ?>
+                <?php endif; ?>
+
+            </div>
+
+        <?php endif; ?>
+
+    </div>
 
 </main>
+
+<script src="assets/js/catalogue.js"></script>
 
 <?php
 include('includes/footer.php');

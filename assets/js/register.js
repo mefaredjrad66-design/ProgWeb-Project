@@ -1,32 +1,88 @@
-const form = document.getElementById('registerForm');
-const responseMessage = document.getElementById('responseMessage');
+document.addEventListener('DOMContentLoaded', function () {
 
-form.addEventListener('submit', function(e) {
-    e.preventDefault();
+    const form = document.getElementById('registerForm');
+    const responseMessage = document.getElementById('responseMessage');
 
-    const formData = new FormData(form);
+    const emailInput = document.getElementById('email');
+    const matriculeInput = document.getElementById('matricule');
 
-    fetch('register.php', {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        responseMessage.textContent = data.message;
+    function checkAvailability(field, value, input) {
 
-        responseMessage.className = data.success
-            ? 'alert alert-success'
-            : 'alert alert-danger';
+        const formData = new FormData();
+        formData.append('field', field);
+        formData.append('value', value);
 
-        if (data.success) {
-            form.reset();
+        fetch('check_availability.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+
+            if (data.success && data.available) {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            } else {
+                input.classList.remove('is-valid');
+                input.classList.add('is-invalid');
+            }
+
+        })
+        .catch(error => {
+            console.error(error);
+        });
+    }
+
+    emailInput.addEventListener('blur', function () {
+        const value = emailInput.value.trim();
+
+        if (value !== '') {
+            checkAvailability('email', value, emailInput);
         }
-    })
-    .catch(error => {
-        responseMessage.textContent = 'Une erreur est survenue.';
-        responseMessage.className = 'alert alert-danger';
     });
+
+    matriculeInput.addEventListener('blur', function () {
+        const value = matriculeInput.value.trim();
+
+        if (value !== '') {
+            checkAvailability('matricule', value, matriculeInput);
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        fetch('register.php', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+
+            responseMessage.textContent = data.message;
+
+            responseMessage.className = data.success
+                ? 'alert alert-success'
+                : 'alert alert-danger';
+
+            if (data.success) {
+                form.reset();
+                emailInput.classList.remove('is-valid', 'is-invalid');
+                matriculeInput.classList.remove('is-valid', 'is-invalid');
+            }
+
+        })
+        .catch(error => {
+            responseMessage.textContent = 'An error occurred. Please try again.';
+            responseMessage.className = 'alert alert-danger';
+        });
+
+    });
+
 });
