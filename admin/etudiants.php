@@ -1,5 +1,12 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
+foreach (['id', 'delete_id', 'update_id', 'edit_id', 'toggle_id'] as $k) {
+    if (isset($_POST[$k]) && !filter_var($_POST[$k], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+        http_response_code(400);
+        exit('ID invalide.');
+    }
+}
 require __DIR__ . '/../includes/db.php';
 
 // تفعيل أو تعطيل الحساب
@@ -37,6 +44,7 @@ include '../includes/header.php';
     <td><?= $e['actif'] ? 'Actif' : 'Désactivé' ?></td>
     <td>
       <form method="post">
+        <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <input type="hidden" name="toggle_id" value="<?= $e['id'] ?>">
         <button><?= $e['actif'] ? 'Désactiver' : 'Activer' ?></button>
       </form>

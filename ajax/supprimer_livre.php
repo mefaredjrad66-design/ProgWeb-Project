@@ -1,6 +1,11 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
+if (!filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'message' => 'ID invalide.']);
+    exit;
+}
 header('Content-Type: application/json');
 require __DIR__ . '/../includes/db.php';
 try {
