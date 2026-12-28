@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';$erreur = '';
 $couverture = null;
 if (!empty($_FILES['couverture']['name'])) {
@@ -46,6 +47,7 @@ $livres = $pdo->query('SELECT livres.*, categories.nom AS categorie
 <p id="msg" style="color:green"><?= htmlspecialchars($messages[$_GET['msg'] ?? ''] ?? '') ?></p>
 <p style="color:red"><?= htmlspecialchars($erreur) ?></p>
 <form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
   <?php if ($edit): ?>
     <input type="hidden" name="update_id" value="<?= $edit['id'] ?>">
   <?php endif; ?>
@@ -82,6 +84,7 @@ document.querySelectorAll('.btn-supprimer').forEach(btn => {
     if (!confirm('Supprimer ?')) return;
     const data = new FormData();
     data.append('id', btn.dataset.id);
+    data.append('csrf', '<?= $_SESSION['csrf'] ?>');
     const res = await fetch('/ProgWeb-Project/ajax/supprimer_livre.php', { method: 'POST', body: data });
     const json = await res.json();
     if (json.ok) { btn.closest('li').remove(); document.getElementById('msg').textContent = 'Livre supprimé.'; }

@@ -5,6 +5,10 @@ require __DIR__ . '/../includes/db.php';
 
 // قبول أو رفض الحجز
 if (isset($_POST['id'], $_POST['action'])) {
+      if (!filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+        http_response_code(400);
+        exit('ID invalide.');
+    }
         if (!in_array($_POST['action'], ['valider', 'refuser'], true)) {
         http_response_code(400);
         exit('Action invalide.');

@@ -5,6 +5,10 @@ require __DIR__ . '/../includes/db.php';
 
 // تعليم الرسالة مقروءة
 if (isset($_POST['lu_id'])) {
+      if (!filter_var($_POST['lu_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+        http_response_code(400);
+        exit('ID invalide.');
+    }
     $stmt = $pdo->prepare('UPDATE messages SET lu = 1 WHERE id = ?');
     $stmt->execute([$_POST['lu_id']]);
     header('Location: /ProgWeb-Project/admin/messages.php');

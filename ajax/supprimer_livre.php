@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 header('Content-Type: application/json');
 require __DIR__ . '/../includes/db.php';
 try {

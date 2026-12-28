@@ -13,9 +13,15 @@ if (isset($_POST['utilisateur_id'], $_POST['livre_id'], $_POST['date_retour'])) 
 
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM utilisateurs WHERE id = ? AND role = 'etudiant' AND actif = 1");
     $stmt->execute([$uid]);
-
+    $stmt2 = $pdo->prepare("SELECT COUNT(*) AS actifs, SUM(date_retour_prevue < CURDATE()) AS retards FROM emprunts WHERE utilisateur_id = ? AND statut <> 'rendu'");
+    $stmt2->execute([$uid]);
+    $r = $stmt2->fetch();
     if (!$uid || !$lid || !$dateOk || !$stmt->fetchColumn()) {
         $erreur = 'Données invalides.';
+        } elseif ($r['actifs'] >= 3) {
+        $erreur = 'Limite de 3 emprunts atteinte.';
+    } elseif ($r['retards'] > 0) {
+        $erreur = 'Cet étudiant a un emprunt en retard.';
     } else {
         $pdo->beginTransaction();
         $stmt = $pdo->prepare('UPDATE livres SET nb_disponibles = nb_disponibles - 1 WHERE id = ? AND nb_disponibles > 0');
@@ -33,6 +39,10 @@ if (isset($_POST['utilisateur_id'], $_POST['livre_id'], $_POST['date_retour'])) 
 }
 
 if (isset($_POST['retour_id'])) {
+        if (!filter_var($_POST['retour_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+        http_response_code(400);
+        exit('ID invalide.');
+    }
     $pdo->beginTransaction();
     $stmt = $pdo->prepare("UPDATE emprunts SET statut = 'rendu', date_retour_effective = CURDATE() WHERE id = ? AND statut <> 'rendu'");
     $stmt->execute([$_POST['retour_id']]);
