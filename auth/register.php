@@ -16,7 +16,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $mot_de_passe = $_POST['mot_de_passe'] ?? '';
 
-    // Validation
     if (
         empty($nom) ||
         empty($prenom) ||
@@ -31,7 +30,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreur = "Adresse email invalide.";
     }
 
-    // Verification email et matricule
     if ($erreur === "") {
 
         $sql = "SELECT id FROM utilisateurs
@@ -49,7 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Insertion dans la base de données
     if ($erreur === "") {
 
         $password_hash = password_hash(
@@ -76,7 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $succes = "Compte créé avec succès !";
     }
 
-    // Reponse AJAX
     if ($isAjax) {
 
         header('Content-Type: application/json; charset=UTF-8');
@@ -89,79 +85,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
-
-include('../includes/header.php');
 ?>
 
-<main class="container mt-5">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - BiblioUniv</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
 
-    <h2 class="text-center">Create an account</h2>
+<body>
 
-    <?php if (!empty($erreur)) { ?>
-        <div class="alert alert-danger">
-            <?php echo htmlspecialchars($erreur); ?>
-        </div>
-    <?php } ?>
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow p-4" style="width:100%; max-width:420px;">
 
-    <?php if (!empty($succes)) { ?>
-        <div class="alert alert-success">
-            <?php echo htmlspecialchars($succes); ?>
-        </div>
-    <?php } ?>
+        <h2 class="text-center">BiblioUniv</h2>
+        <h4 class="text-center mb-4">Create an account</h4>
 
-    <form method="POST" id="registerForm">
+        <?php if ($erreur != '') { ?>
+            <div class="alert alert-danger">
+                <?php echo htmlspecialchars($erreur); ?>
+            </div>
+        <?php } ?>
 
-        <div id="responseMessage"></div>
+        <?php if ($succes != '') { ?>
+            <div class="alert alert-success">
+                <?php echo htmlspecialchars($succes); ?>
+            </div>
+        <?php } ?>
 
-        <div class="mb-3">
-            <label for="nom" class="form-label">Nom</label>
-            <input type="text" name="nom" id="nom"
-                   class="form-control" required>
-        </div>
+        <form method="POST" id="registerForm">
 
-        <div class="mb-3">
-            <label for="prenom" class="form-label">Prenom</label>
-            <input type="text" name="prenom" id="prenom"
-                   class="form-control" required>
-        </div>
+            <div id="responseMessage"></div>
 
-        <div class="mb-3">
-            <label for="matricule" class="form-label">Matricule</label>
-            <input type="text" name="matricule" id="matricule"
-                   class="form-control" required>
-        </div>
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" name="nom" id="nom" class="form-control" required>
+            </div>
 
-        <div class="mb-3">
-            <label for="groupe" class="form-label">Groupe</label>
-            <input type="text" name="groupe" id="groupe"
-                   class="form-control" required>
-        </div>
+            <div class="mb-3">
+                <label class="form-label">First Name</label>
+                <input type="text" name="prenom" id="prenom" class="form-control" required>
+            </div>
 
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" name="email" id="email"
-                   class="form-control" required>
-        </div>
+            <div class="mb-3">
+                <label class="form-label">Student ID</label>
+                <input type="text" name="matricule" id="matricule" class="form-control" required>
+            </div>
 
-        <div class="mb-3">
-            <label for="mot_de_passe" class="form-label">Password</label>
-            <input type="password" name="mot_de_passe"
-                   id="mot_de_passe" class="form-control" required>
-        </div>
+            <div class="mb-3">
+                <label class="form-label">Group</label>
+                <input type="text" name="groupe" id="groupe" class="form-control" required>
+            </div>
 
-        <div class="mb-3">
-            <button type="submit" name="register"
-                    class="btn btn-primary">
-                S'inscrire
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" id="email" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="mot_de_passe" id="mot_de_passe" class="form-control" required>
+            </div>
+
+            <button type="submit" name="register" class="btn btn-primary w-100">
+                Sign Up
             </button>
+
+        </form>
+
+        <p class="text-center mt-3">
+            Already have an account?
+            <a href="login.php">Log in</a>
+        </p>
+
+        <div class="text-center">
+            <a href="../index.php">Back to Home</a>
         </div>
 
-    </form>
-
-</main>
-
-<?php include('../includes/footer.php'); ?>
+    </div>
+</div>
 
 <script src="../assets/js/register.js"></script>
+
 </body>
 </html>
