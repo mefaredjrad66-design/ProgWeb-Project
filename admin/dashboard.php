@@ -13,6 +13,14 @@ include '../includes/header.php';
 ?>
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Dashboard</h1>
+<p>
+  <a href="/ProgWeb-Project/admin/categories.php">Catégories</a> |
+  <a href="/ProgWeb-Project/admin/livres.php">Livres</a> |
+  <a href="/ProgWeb-Project/admin/etudiants.php">Étudiants</a> |
+  <a href="/ProgWeb-Project/admin/reservations.php">Réservations</a> |
+  <a href="/ProgWeb-Project/admin/emprunts.php">Emprunts</a> |
+  <a href="/ProgWeb-Project/admin/messages.php">Messages</a>
+</p>
 <p>Livres : <?= $nbLivres ?></p>
 <p>Catégories : <?= $nbCategories ?></p>
 <p>Étudiants : <?= $nbEtudiants ?></p>
