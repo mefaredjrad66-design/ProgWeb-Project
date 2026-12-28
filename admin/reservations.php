@@ -1,9 +1,14 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
 
 // قبول أو رفض الحجز
 if (isset($_POST['id'], $_POST['action'])) {
+        if (!in_array($_POST['action'], ['valider', 'refuser'], true)) {
+        http_response_code(400);
+        exit('Action invalide.');
+    }
     $statut = $_POST['action'] === 'valider' ? 'validee' : 'refusee';
     $stmt = $pdo->prepare("UPDATE reservations SET statut = ? WHERE id = ? AND statut = 'en_attente'");
     $stmt->execute([$statut, $_POST['id']]);
@@ -32,6 +37,7 @@ include '../includes/header.php';
     <td>
       <?php if ($r['statut'] === 'en_attente'): ?>
       <form method="post" action="/ProgWeb-Project/admin/reservations.php">
+        <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <input type="hidden" name="id" value="<?= $r['id'] ?>">
         <button class="btn btn-success btn-sm" name="action" value="valider">Accepter</button>
         <button class="btn btn-danger btn-sm" name="action" value="refuser">Refuser</button>

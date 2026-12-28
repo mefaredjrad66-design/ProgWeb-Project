@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
 
 // تعليم الرسالة مقروءة
@@ -30,6 +31,7 @@ include '../includes/header.php';
         Lu
       <?php else: ?>
         <form method="post" action="/ProgWeb-Project/admin/messages.php">
+            <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
           <input type="hidden" name="lu_id" value="<?= $m['id'] ?>">
           <button class="btn btn-primary btn-sm">Marquer comme lu</button>
         </form>

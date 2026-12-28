@@ -1,21 +1,35 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
 $erreur = '';
 
 if (isset($_POST['utilisateur_id'], $_POST['livre_id'], $_POST['date_retour'])) {
-    $pdo->beginTransaction();
-    $stmt = $pdo->prepare('UPDATE livres SET nb_disponibles = nb_disponibles - 1 WHERE id = ? AND nb_disponibles > 0');
-    $stmt->execute([$_POST['livre_id']]);
-    if ($stmt->rowCount() === 1 && $_POST['date_retour'] >= date('Y-m-d')) {
-        $stmt = $pdo->prepare("INSERT INTO emprunts (utilisateur_id, livre_id, date_emprunt, date_retour_prevue, statut) VALUES (?, ?, CURDATE(), ?, 'en_cours')");
-        $stmt->execute([$_POST['utilisateur_id'], $_POST['livre_id'], $_POST['date_retour']]);
-        $pdo->commit();
-        header('Location: /ProgWeb-Project/admin/emprunts.php');
-        exit;
+    $uid = filter_var($_POST['utilisateur_id'], FILTER_VALIDATE_INT);
+    $lid = filter_var($_POST['livre_id'], FILTER_VALIDATE_INT);
+    $date = (string) $_POST['date_retour'];
+    $d = DateTime::createFromFormat('Y-m-d', $date);
+    $dateOk = $d && $d->format('Y-m-d') === $date && $date >= date('Y-m-d');
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM utilisateurs WHERE id = ? AND role = 'etudiant' AND actif = 1");
+    $stmt->execute([$uid]);
+
+    if (!$uid || !$lid || !$dateOk || !$stmt->fetchColumn()) {
+        $erreur = 'Données invalides.';
+    } else {
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare('UPDATE livres SET nb_disponibles = nb_disponibles - 1 WHERE id = ? AND nb_disponibles > 0');
+        $stmt->execute([$lid]);
+        if ($stmt->rowCount() === 1) {
+            $stmt = $pdo->prepare("INSERT INTO emprunts (utilisateur_id, livre_id, date_emprunt, date_retour_prevue, statut) VALUES (?, ?, CURDATE(), ?, 'en_cours')");
+            $stmt->execute([$uid, $lid, $date]);
+            $pdo->commit();
+            header('Location: /ProgWeb-Project/admin/emprunts.php');
+            exit;
+        }
+        $pdo->rollBack();
+        $erreur = 'Livre indisponible.';
     }
-    $pdo->rollBack();
-    $erreur = 'Livre indisponible ou date invalide.';
 }
 
 if (isset($_POST['retour_id'])) {
@@ -46,6 +60,7 @@ include '../includes/header.php';
 <h1>Emprunts</h1>
 <p class="text-danger"><?= htmlspecialchars($erreur) ?></p>
 <form method="post" action="/ProgWeb-Project/admin/emprunts.php" class="mb-3">
+    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
   <select name="utilisateur_id" required>
     <?php foreach ($etudiants as $u): ?>
       <option value="<?= $u['id'] ?>"><?= htmlspecialchars($u['nom'] . ' ' . $u['prenom']) ?></option>
@@ -71,6 +86,7 @@ include '../includes/header.php';
     <td>
       <?php if ($e['statut'] !== 'rendu'): ?>
       <form method="post" action="/ProgWeb-Project/admin/emprunts.php">
+        <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <input type="hidden" name="retour_id" value="<?= $e['id'] ?>">
         <button class="btn btn-success btn-sm">Retour</button>
       </form>
