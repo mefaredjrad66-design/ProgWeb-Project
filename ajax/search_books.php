@@ -87,7 +87,8 @@ if (empty($books)) {
         $booksHtml .= '<div class="book-cover">';
 
         if ($cover !== '') {
-            $booksHtml .= '<img src="../assets/uploads/' . $cover . '" alt="' . $title . '">';
+            $coverPath = $isStudent ? '../assets/uploads/' : 'assets/uploads/';
+            $booksHtml .= '<img src="' . $coverPath . $cover . '" alt="' . $title . '">';
         } else {
             $booksHtml .= '<span>No Cover Available</span>';
         }

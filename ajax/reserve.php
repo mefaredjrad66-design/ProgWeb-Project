@@ -31,6 +31,7 @@ if (
 }
 
 $bookId = filter_input(INPUT_POST, 'book_id', FILTER_VALIDATE_INT);
+$userId = (int) $_SESSION['user_id'];
 $csrfToken = $_POST['csrf_token'] ?? '';
 
 if (!$bookId || $bookId <= 0) {
@@ -44,6 +45,22 @@ if (!verifyCsrfToken($csrfToken)) {
 try {
     $pdo->beginTransaction();
 
+    // Lock the student row to prevent concurrent reservation requests.
+    $stmt = $pdo->prepare(
+        "SELECT id
+         FROM utilisateurs
+         WHERE id = :user_id
+         FOR UPDATE"
+    );
+    $stmt->execute([':user_id' => $userId]);
+    $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$student) {
+        $pdo->rollBack();
+        sendResponse(false, 'Student account not found.');
+    }
+
+    // Lock the book row and check availability.
     $stmt = $pdo->prepare(
         "SELECT id, nb_disponibles
          FROM livres
@@ -58,6 +75,7 @@ try {
         sendResponse(false, 'This book is not available.');
     }
 
+    // Prevent duplicate active reservations.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM reservations
@@ -66,7 +84,7 @@ try {
          AND statut IN ('en_attente', 'validee')"
     );
     $stmt->execute([
-        ':user_id' => $_SESSION['user_id'],
+        ':user_id' => $userId,
         ':book_id' => $bookId
     ]);
 
@@ -75,22 +93,24 @@ try {
         sendResponse(false, 'You already have an active reservation for this book.');
     }
 
+    // Count pending reservations.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM reservations
          WHERE utilisateur_id = :user_id
          AND statut = 'en_attente'"
     );
-    $stmt->execute([':user_id' => $_SESSION['user_id']]);
+    $stmt->execute([':user_id' => $userId]);
     $pendingReservations = (int)$stmt->fetchColumn();
 
+    // Count active loans.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM emprunts
          WHERE utilisateur_id = :user_id
          AND statut IN ('en_cours', 'en_retard')"
     );
-    $stmt->execute([':user_id' => $_SESSION['user_id']]);
+    $stmt->execute([':user_id' => $userId]);
     $activeLoans = (int)$stmt->fetchColumn();
 
     if ($pendingReservations + $activeLoans >= 3) {
@@ -98,26 +118,28 @@ try {
         sendResponse(false, 'You have reached the limit of 3 active reservations and loans.');
     }
 
+    // Prevent reservations when an overdue loan exists.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM emprunts
          WHERE utilisateur_id = :user_id
          AND statut = 'en_retard'"
     );
-    $stmt->execute([':user_id' => $_SESSION['user_id']]);
+    $stmt->execute([':user_id' => $userId]);
 
     if ((int)$stmt->fetchColumn() > 0) {
         $pdo->rollBack();
         sendResponse(false, 'You cannot reserve a book while you have an overdue loan.');
     }
 
+    // Create the reservation.
     $stmt = $pdo->prepare(
         "INSERT INTO reservations
          (utilisateur_id, livre_id, date_reservation, statut)
          VALUES (:user_id, :book_id, CURDATE(), 'en_attente')"
     );
     $stmt->execute([
-        ':user_id' => $_SESSION['user_id'],
+        ':user_id' => $userId,
         ':book_id' => $bookId
     ]);
 

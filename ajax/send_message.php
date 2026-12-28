@@ -4,11 +4,24 @@
 header('Content-Type: application/json; charset=utf-8');
 
 require_once('../includes/db.php');
+require_once('../includes/csrf.php');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([
         'success' => false,
         'message' => 'Invalid request method.'
+    ]);
+    exit;
+}
+
+$csrfToken = $_POST['csrf_token'] ?? '';
+
+if (!verifyCsrfToken($csrfToken)) {
+    http_response_code(403);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid security token. Please refresh the page.'
     ]);
     exit;
 }

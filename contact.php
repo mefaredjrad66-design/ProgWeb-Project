@@ -1,6 +1,7 @@
 
 <?php
 require_once('includes/db.php');
+require_once('includes/csrf.php');
 include('includes/header.php');
 ?>
 
@@ -11,6 +12,12 @@ include('includes/header.php');
     <div class="contact-form-container">
 
         <form id="contact-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>"
+            >
 
             <div class="form-group">
                 <label for="name">Full Name</label>
