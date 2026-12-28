@@ -27,6 +27,7 @@ CREATE TABLE livres (
     editeur VARCHAR(100),
     annee INT ,
     isbn VARCHAR(20),
+    resume TEXT,
     couverture  VARCHAR(255),
     nb_exemplaires INT NOT NULL DEFAULT 1,
     nb_disponibles INT NOT NULL DEFAULT 1,
