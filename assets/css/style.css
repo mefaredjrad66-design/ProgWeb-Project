@@ -350,3 +350,14 @@ p.text-center {
     }
 
 }
+.library-hours {
+    background-color: #ffffff;
+    border: 1px solid #DDD8CE;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+.library-hours p {
+    margin-bottom: 8px;
+}
