@@ -71,7 +71,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const response = await fetch('check_availability.php', {
                         method: 'POST',
-                        body: formData
+                        body: formData,
+                        signal: controller.signal
                     });
 
                     if (!response.ok) {
