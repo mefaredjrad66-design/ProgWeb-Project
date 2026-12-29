@@ -1,36 +1,127 @@
 
 <?php
+require_once('includes/db.php');
+
+$id = isset($_GET['id']) ? (int) $_GET['id'] : null;
+
 include('includes/header.php');
 ?>
 
-<?php
-$books = [
-    ['title' => 'Database Systems',  'author' => 'John Doe',  'id' => 1, 'description' => 'This book provides a comprehensive introduction to database systems, covering both theoretical concepts and practical applications. It includes topics such as relational databases, SQL, normalization, and transaction management.'],
-    ['title' => 'Operating Systems', 'author' => 'Jane Smith',  'id' => 2, 'description' => 'An in-depth look at operating systems, covering process management, memory management, and file systems.'],
-    ['title' => 'Web Development',   'author' => 'Bob Johnson', 'id' => 3, 'description' => 'A guide to modern web development practices, including HTML, CSS, and JavaScript.'],
-    ['title' => 'Formal Languages',  'author' => 'Alice Williams',  'id' => 4, 'description' => 'Exploration of formal languages and automata theory, essential for understanding compiler design.'],
-    ['title' => 'Java Programming',  'author' => 'Charlie Brown',  'id' => 5, 'description' => 'Comprehensive coverage of Java programming concepts, from basics to advanced features.'],
-    ['title' => 'Computer Networks', 'author' => 'David Davis', 'id' => 6, 'description' => 'An introduction to computer networks, covering protocols, architectures, and security.'],
-];
-$bookFound = false;
-$id = isset($_GET['id']) ? $_GET['id'] : null;
-if ($id!==null) {
-foreach ($books as $book) {
-    if ($book['id'] == $id) {
-        $bookFound=true;
-        echo "<h1>" . htmlspecialchars($book['title']) . "</h1>";
-        echo "<p><strong>Author:</strong> " . htmlspecialchars($book['author']) . "</p>";
-        echo "<p><strong>Description:</strong> " . htmlspecialchars($book['description']) . "</p>";
-        break;
-    }
-} if($bookFound==false){
-echo "<p>Book not found.</p>";
-    }
+<main class="container">
 
-}else {
-    echo "No book ID provided.";
-}
-?>
+    <div class="book-details">
+
+        <?php if ($id !== null && $id > 0): ?>
+
+            <?php
+            $sql = "SELECT livres.*, categories.nom AS categorie
+                    FROM livres
+                    LEFT JOIN categories ON livres.categorie_id = categories.id
+                    WHERE livres.id = :id";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                'id' => $id
+            ]);
+
+            $book = $stmt->fetch();
+            ?>
+
+            <?php if ($book): ?>
+
+                <h1><?php echo htmlspecialchars($book['titre']); ?></h1>
+
+                <?php if (!empty($book['couverture'])): ?>
+
+                    <div class="details-cover">
+                        <img
+                            src="assets/uploads/<?php echo htmlspecialchars($book['couverture']); ?>"
+                            alt="<?php echo htmlspecialchars($book['titre']); ?>"
+                        >
+                    </div>
+
+                <?php endif; ?>
+
+                <table class="table book-info">
+
+                    <tr>
+                        <th>Author</th>
+                        <td><?php echo htmlspecialchars($book['auteur'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>ISBN</th>
+                        <td><?php echo htmlspecialchars($book['isbn'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Description</th>
+                        <td>
+                            <?php
+                            echo !empty($book['resume'])
+                                ? nl2br(htmlspecialchars($book['resume']))
+                                : 'No description available.';
+                            ?>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Publisher</th>
+                        <td><?php echo htmlspecialchars($book['editeur'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Publication Year</th>
+                        <td><?php echo htmlspecialchars($book['annee'] ?? ''); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Category</th>
+                        <td><?php echo htmlspecialchars($book['categorie'] ?? 'Not specified'); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Total Copies</th>
+                        <td><?php echo htmlspecialchars($book['nb_exemplaires']); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Available Copies</th>
+                        <td><?php echo htmlspecialchars($book['nb_disponibles']); ?></td>
+                    </tr>
+
+                    <tr>
+                        <th>Availability</th>
+                        <td>
+                            <?php if ($book['nb_disponibles'] > 0): ?>
+                                <span class="status available">Available</span>
+                            <?php else: ?>
+                                <span class="status unavailable">Unavailable</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+
+                </table>
+
+            <?php else: ?>
+
+                <p>Book not found.</p>
+
+            <?php endif; ?>
+
+        <?php else: ?>
+
+            <p>No book ID provided.</p>
+
+        <?php endif; ?>
+
+        <a href="catalogue.php" class="btn-details">
+            Back to Catalogue
+        </a>
+
+    </div>
+
+</main>
 
 <?php
 include('includes/footer.php');
