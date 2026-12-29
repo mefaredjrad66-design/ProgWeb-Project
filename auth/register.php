@@ -1,6 +1,6 @@
 <?php
-include('../includes/db.php');
-
+require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/db.php';
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
           $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 
@@ -8,6 +8,23 @@ $erreur = "";
 $succes = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Invalid CSRF token.'
+            ]);
+        } else {
+            echo 'Invalid CSRF token.';
+        }
+
+        exit;
+    }
 
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');
@@ -24,10 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         empty($email) ||
         empty($mot_de_passe)
     ) {
-        $erreur = "Tous les champs sont obligatoires.";
+        $erreur = "All fields are required.";
     }
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreur = "Adresse email invalide.";
+        $erreur = "Invalid email address.";
     }
 
     if ($erreur === "") {
@@ -43,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($stmt->fetch()) {
-            $erreur = "Email ou matricule déjà utilisé.";
+            $erreur = "Email or Student ID is already in use.";
         }
     }
 
@@ -70,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':mot_de_passe' => $password_hash
         ]);
 
-        $succes = "Compte créé avec succès !";
+        $succes = "Account created successfully!";
     }
 
     if ($isAjax) {
@@ -117,6 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php } ?>
 
         <form method="POST" id="registerForm">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <div id="responseMessage"></div>
 
@@ -133,6 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label class="form-label">Student ID</label>
                 <input type="text" name="matricule" id="matricule" class="form-control" required>
+                <div id="matriculeMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
@@ -143,6 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label class="form-label">Email</label>
                 <input type="email" name="email" id="email" class="form-control" required>
+                <div id="emailMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">

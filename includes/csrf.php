@@ -1,3 +1,4 @@
+
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -17,16 +18,4 @@ function verifyCsrfToken($token)
         && is_string($_SESSION['csrf_token'])
         && is_string($token)
         && hash_equals($_SESSION['csrf_token'], $token);
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $submittedToken = $_POST['csrf']
-        ?? $_POST['csrf_token']
-        ?? '';
-
-    if (!verifyCsrfToken($submittedToken)) {
-        http_response_code(403);
-        exit('Request rejected. Invalid CSRF token.');
-    }
 }

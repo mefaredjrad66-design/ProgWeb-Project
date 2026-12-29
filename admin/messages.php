@@ -2,9 +2,18 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+        exit('Invalid CSRF token.');
+    }
+}
+
 require __DIR__ . '/../includes/db.php';
 
-// Mark message as read
 if (isset($_POST['lu_id'])) {
 
     if (!filter_var($_POST['lu_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
@@ -19,7 +28,6 @@ if (isset($_POST['lu_id'])) {
     exit;
 }
 
-// Get all messages
 $messages = $pdo->query('SELECT * FROM messages ORDER BY lu, date_envoi DESC')->fetchAll();
 
 include __DIR__ . '/../includes/header.php';

@@ -1,6 +1,16 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+        exit('Invalid CSRF token.');
+    }
+}
+
 require __DIR__ . '/../includes/db.php';
 
 $erreur = '';

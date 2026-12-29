@@ -2,6 +2,16 @@
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+        exit('Invalid CSRF token.');
+    }
+}
+
 require __DIR__ . '/../includes/db.php';
 
 $erreur = '';
@@ -90,16 +100,12 @@ if (isset($_POST['retour_id'])) {
     }
 }
 
-// Update overdue loans
 $pdo->exec("UPDATE emprunts SET statut = 'en_retard' WHERE statut = 'en_cours' AND date_retour_prevue < CURDATE()");
 
-// Get active students
 $etudiants = $pdo->query("SELECT id, nom, prenom FROM utilisateurs WHERE role = 'etudiant' AND actif = 1 ORDER BY nom")->fetchAll();
 
-// Get available books
 $livres = $pdo->query('SELECT id, titre FROM livres WHERE nb_disponibles > 0 ORDER BY titre')->fetchAll();
 
-// Get all loans
 $emprunts = $pdo->query('SELECT e.*, u.nom, u.prenom, l.titre FROM emprunts e
     JOIN utilisateurs u ON u.id = e.utilisateur_id
     JOIN livres l ON l.id = e.livre_id

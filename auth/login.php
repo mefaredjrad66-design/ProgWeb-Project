@@ -1,10 +1,16 @@
 <?php
-session_start();
-require_once '../includes/db.php';
+require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/db.php';
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+        exit('Invalid CSRF token.');
+    }
 
     $email = trim($_POST['email']);
     $password = $_POST['password'];
@@ -65,6 +71,7 @@ $user = $result->fetch(PDO::FETCH_ASSOC);
         <?php } ?>
 
         <form method="POST">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="mb-3">
                 <label class="form-label">Email</label>

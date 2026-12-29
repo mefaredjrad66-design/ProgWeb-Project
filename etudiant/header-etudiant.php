@@ -20,45 +20,57 @@
 
     <div class="container-fluid page-width">
 
-    <a class="navbar-brand" href="../index.php">
+        <a class="navbar-brand" href="../index.php">
             BiblioUniv
-     </a>
+        </a>
 
-    <button class="navbar-toggler" type="button"
-    data-bs-toggle="collapse"
-  data-bs-target="#studentNavbar">
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#studentNavbar">
 
-<span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon"></span>
 
-</button>
+        </button>
 
-<div class="collapse navbar-collapse" id="studentNavbar">
+        <div class="collapse navbar-collapse" id="studentNavbar">
 
-<ul class="navbar-nav ms-auto me-lg-4 mb-2 mb-lg-0">
+            <ul class="navbar-nav ms-auto me-lg-4 mb-2 mb-lg-0">
 
-<li class="nav-item">
- <a class="nav-link" href="dashboard.php">
-        Dashboard
- </a>
-</li>
+                <li class="nav-item">
+                    <a class="nav-link" href="dashboard.php">
+                        Dashboard
+                    </a>
+                </li>
 
- <li class="nav-item">
-<a class="nav-link" href="reservations.php">
-                       My Reservations
- </a>
- </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="catalogue.php">
+                        Catalogue
+                    </a>
+                </li>
 
- <li class="nav-item">
- <a class="nav-link" href="emprunts.php">
-loans
- </a>
- </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="reservations.php">
+                        My Reservations
+                    </a>
+                </li>
 
-</ul>
+                <li class="nav-item">
+                    <a class="nav-link" href="emprunts.php">
+                        Loans
+                    </a>
+                </li>
 
-<a class="btn-login" href="../auth/logout.php">
-              log out
-</a>
+                <li class="nav-item">
+                    <a class="nav-link" href="profile.php">
+                        My Profile
+                    </a>
+                </li>
+
+            </ul>
+
+            <a class="btn-login" href="../auth/logout.php">
+                Log out
+            </a>
 
         </div>
 

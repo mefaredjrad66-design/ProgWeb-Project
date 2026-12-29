@@ -3,7 +3,6 @@
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/db.php';
 
-// Dashboard statistics
 $nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
 
 $nbCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
@@ -16,7 +15,6 @@ $nbRetards = $pdo->query('SELECT COUNT(*) FROM emprunts WHERE date_retour_effect
 
 $nbReservations = $pdo->query("SELECT COUNT(*) FROM reservations WHERE statut = 'en_attente'")->fetchColumn();
 
-// Loans statistics by category
 $stats = $pdo->query('
     SELECT categories.nom, COUNT(emprunts.id) AS total
     FROM categories
