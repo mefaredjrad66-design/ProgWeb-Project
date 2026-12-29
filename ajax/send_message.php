@@ -72,10 +72,10 @@ if (
 
 try {
 
-    $sql = "INSERT INTO messages
-            (nom, email, sujet, message, date_envoi, lu)
-            VALUES
-            (:nom, :email, :sujet, :message, NOW(), 0)";
+   $sql = "INSERT INTO messages
+        (nom, email, sujet, message)
+        VALUES
+        (:nom, :email, :sujet, :message)";
 
     $stmt = $pdo->prepare($sql);
 
