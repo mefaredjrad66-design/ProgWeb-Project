@@ -1,8 +1,4 @@
-<?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-?>
+
 <?php
 require_once('includes/db.php');
 
@@ -223,8 +219,8 @@ include('includes/header.php');
                     ?>
 
                     <a href="#" data-page="<?php echo $page - 1; ?>">
-    Previous
-</a>
+                        Previous
+                    </a>
 
                 <?php endif; ?>
 
@@ -236,12 +232,12 @@ include('includes/header.php');
                     ?>
 
                     <a
-    href="#"
-    data-page="<?php echo $i; ?>"
-    class="<?php echo ($i == $page) ? 'active' : ''; ?>"
->
-    <?php echo $i; ?>
-</a>
+                        href="#"
+                        data-page="<?php echo $i; ?>"
+                        class="<?php echo ($i == $page) ? 'active' : ''; ?>"
+                    >
+                        <?php echo $i; ?>
+                    </a>
 
                 <?php endfor; ?>
 
@@ -253,8 +249,8 @@ include('includes/header.php');
                     ?>
 
                     <a href="#" data-page="<?php echo $page + 1; ?>">
-    Next
-</a>
+                        Next
+                    </a>
 
                 <?php endif; ?>
 
