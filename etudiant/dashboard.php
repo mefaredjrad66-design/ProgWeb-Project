@@ -1,17 +1,40 @@
 
 <?php
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../auth/login.php");
+    exit;
+}
+
+if ($_SESSION['role'] !== 'etudiant') {
+    header("Location: ../auth/login.php");
+    exit;
+}
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+
+require_once '../includes/db.php';
 
 
-$student = [
-    'nom' => 'Nom étudiant',
-    'prenom' => 'Prénom étudiant',
-    'matricule' => '20260001',
-    'groupe' => 'G1',
-    'email' => 'etudiant@example.com'
-];
+$stmt = $pdo->prepare(
+    "SELECT nom, prenom, matricule, groupe, email
+     FROM utilisateurs
+     WHERE id = ?"
+);
+
+$stmt->execute([$_SESSION['user_id']]);
+$student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$student) {
+    session_unset();
+    session_destroy();
+    header("Location: ../auth/login.php");
+    exit;
+}
 
 include 'header-etudiant.php';
-
 ?>
 
 

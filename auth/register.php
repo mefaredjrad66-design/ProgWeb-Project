@@ -133,6 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label class="form-label">Student ID</label>
                 <input type="text" name="matricule" id="matricule" class="form-control" required>
+                <div id="matriculeMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
@@ -143,6 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label class="form-label">Email</label>
                 <input type="email" name="email" id="email" class="form-control" required>
+                <div id="emailMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
