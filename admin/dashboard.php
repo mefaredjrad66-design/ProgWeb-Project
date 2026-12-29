@@ -15,20 +15,20 @@ include '../includes/header.php';
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Dashboard</h1>
 <p>
-  <a href="/ProgWeb-Project/admin/categories.php">Catégories</a> |
-  <a href="/ProgWeb-Project/admin/livres.php">Livres</a> |
-  <a href="/ProgWeb-Project/admin/etudiants.php">Étudiants</a> |
-  <a href="/ProgWeb-Project/admin/reservations.php">Réservations</a> |
-  <a href="/ProgWeb-Project/admin/emprunts.php">Emprunts</a> |
+    <a href="/ProgWeb-Project/admin/categories.php">Categories</a> |
+  <a href="/ProgWeb-Project/admin/livres.php">Books</a> |
+  <a href="/ProgWeb-Project/admin/etudiants.php">Students</a> |
+  <a href="/ProgWeb-Project/admin/reservations.php">Reservations</a> |
+  <a href="/ProgWeb-Project/admin/emprunts.php">Loans</a> |
   <a href="/ProgWeb-Project/admin/messages.php">Messages</a>
   | <a href="/ProgWeb-Project/auth/logout.php" class="text-danger">Logout</a>
 </p>
-<p>Livres : <?= $nbLivres ?></p>
-<p>Catégories : <?= $nbCategories ?></p>
-<p>Étudiants : <?= $nbEtudiants ?></p>
-<p>Emprunts en cours : <?= $nbEmprunts ?></p>
-<p>Retards : <?= $nbRetards ?></p>
-<p>Réservations en attente : <?= $nbReservations ?></p>
+<p>Books: <?= $nbLivres ?></p>
+<p>Categories: <?= $nbCategories ?></p>
+<p>Students: <?= $nbEtudiants ?></p>
+<p>Active loans: <?= $nbEmprunts ?></p>
+<p>Overdue loans: <?= $nbRetards ?></p>
+<p>Pending reservations: <?= $nbReservations ?></p>
 <div style="max-width:600px">
   <canvas id="graphe"></canvas>
 </div>
@@ -39,7 +39,7 @@ new Chart(document.getElementById('graphe'), {
   type: 'bar',
   data: {
     labels: <?= json_encode(array_column($stats, 'nom')) ?>,
-    datasets: [{ label: 'Emprunts par catégorie', data: <?= json_encode(array_column($stats, 'total')) ?> }]
+    datasets: [{ label: 'Loans by category', data: <?= json_encode(array_column($stats, 'total')) ?> }]
   },
   options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
 });
