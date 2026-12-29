@@ -26,6 +26,13 @@ include('includes/header.php');
         </form>
     </div>
 
+    <section class="library-hours">
+        <h2 class="section-title">Library Working Hours</h2>
+        <p><strong>Working Days:</strong> Saturday - Thursday</p>
+        <p><strong>Working Hours:</strong> 09:00 AM - 05:00 PM</p>
+        <p><strong>Closed:</strong> Friday</p>
+    </section>
+
     <h2 class="section-title">Latest books</h2>
 
     <div class="books">
