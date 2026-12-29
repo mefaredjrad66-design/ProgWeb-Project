@@ -24,10 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         empty($email) ||
         empty($mot_de_passe)
     ) {
-        $erreur = "Tous les champs sont obligatoires.";
+        $erreur = "All fields are required.";
     }
     elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreur = "Adresse email invalide.";
+        $erreur = "Invalid email address.";
     }
 
     if ($erreur === "") {
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         if ($stmt->fetch()) {
-            $erreur = "Email ou matricule déjà utilisé.";
+            $erreur = "Email or Student ID is already in use.";
         }
     }
 
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':mot_de_passe' => $password_hash
         ]);
 
-        $succes = "Compte créé avec succès !";
+        $succes = "Account created successfully!";
     }
 
     if ($isAjax) {
