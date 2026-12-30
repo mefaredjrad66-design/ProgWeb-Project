@@ -37,9 +37,19 @@ if (isset($_POST['id'], $_POST['action'])) {
         $res = $stmt->fetch();
         if (!$res) throw new DomainException('Reservation already processed.');
 
-        $stmt = $pdo->prepare('SELECT id FROM utilisateurs WHERE id = ? AND actif = 1 FOR UPDATE');
+        $stmt = $pdo->prepare("
+        SELECT id
+        FROM utilisateurs
+        WHERE id = ?
+        AND role = 'etudiant'
+        AND actif = 1
+        FOR UPDATE
+");
         $stmt->execute([$res['utilisateur_id']]);
-        if (!$stmt->fetch()) throw new DomainException('Account disabled.');
+
+        if (!$stmt->fetch()) {
+        throw new DomainException('Reservation owner is not an active student.');
+}
 
         $stmt = $pdo->prepare("SELECT COUNT(*) AS actifs, SUM(date_retour_prevue < CURDATE()) AS retards FROM emprunts WHERE utilisateur_id = ? AND statut <> 'rendu'");
         $stmt->execute([$res['utilisateur_id']]);

@@ -100,7 +100,6 @@ if (isset($_POST['retour_id'])) {
     }
 }
 
-$pdo->exec("UPDATE emprunts SET statut = 'en_retard' WHERE statut = 'en_cours' AND date_retour_prevue < CURDATE()");
 
 $etudiants = $pdo->query("SELECT id, nom, prenom FROM utilisateurs WHERE role = 'etudiant' AND actif = 1 ORDER BY nom")->fetchAll();
 
