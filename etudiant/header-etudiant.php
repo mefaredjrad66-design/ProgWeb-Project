@@ -1,4 +1,8 @@
 
+<?php
+require_once __DIR__ . '/../includes/csrf.php';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -68,9 +72,17 @@
 
             </ul>
 
-            <a class="btn-login" href="../auth/logout.php">
-                Log out
-            </a>
+            <form action="../auth/logout.php" method="POST" class="d-inline">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+
+                <button type="submit" class="btn-login border-0">
+                    Log out
+                </button>
+            </form>
 
         </div>
 

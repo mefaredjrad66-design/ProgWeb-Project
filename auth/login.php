@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/db.php';
@@ -16,13 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $password = $_POST['password'];
 
     $result = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = ?");
-$result->execute([$email]);
+    $result->execute([$email]);
 
-$user = $result->fetch(PDO::FETCH_ASSOC);
+    $user = $result->fetch(PDO::FETCH_ASSOC);
 
     if ($user && password_verify($password, $user['mot_de_passe'])) {
 
         if ($user['actif'] == 1) {
+
+            // Regenerate session ID to prevent session fixation.
+            session_regenerate_id(true);
 
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['nom'] = $user['nom'];

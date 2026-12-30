@@ -1,6 +1,7 @@
 
 <?php
 require __DIR__ . '/../includes/admin_check.php';
+require __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
 
 $nbLivres = $pdo->query('SELECT COUNT(*) FROM livres')->fetchColumn();
@@ -30,15 +31,26 @@ include __DIR__ . '/../includes/header.php';
 
     <h1>Admin Dashboard</h1>
 
-    <p>
+    <div>
         <a href="/ProgWeb-Project/admin/categories.php">Categories</a> |
         <a href="/ProgWeb-Project/admin/livres.php">Books</a> |
         <a href="/ProgWeb-Project/admin/etudiants.php">Students</a> |
         <a href="/ProgWeb-Project/admin/reservations.php">Reservations</a> |
         <a href="/ProgWeb-Project/admin/emprunts.php">Loans</a> |
         <a href="/ProgWeb-Project/admin/messages.php">Messages</a> |
-        <a href="/ProgWeb-Project/auth/logout.php" class="text-danger">Logout</a>
-    </p>
+
+        <form action="/ProgWeb-Project/auth/logout.php" method="POST" class="d-inline">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
+
+            <button type="submit" class="btn btn-link text-danger p-0">
+                Logout
+            </button>
+        </form>
+    </div>
 
     <p>Books: <?= $nbLivres ?></p>
     <p>Categories: <?= $nbCategories ?></p>
