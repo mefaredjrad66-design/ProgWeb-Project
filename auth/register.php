@@ -1,6 +1,6 @@
 <?php
-include('../includes/db.php');
-
+require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/db.php';
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
           $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 
@@ -8,6 +8,23 @@ $erreur = "";
 $succes = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
+
+    if (!verifyCsrfToken($token)) {
+        http_response_code(403);
+
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=UTF-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Invalid CSRF token.'
+            ]);
+        } else {
+            echo 'Invalid CSRF token.';
+        }
+
+        exit;
+    }
 
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');
@@ -117,6 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php } ?>
 
         <form method="POST" id="registerForm">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <div id="responseMessage"></div>
 
