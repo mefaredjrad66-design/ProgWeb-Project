@@ -45,11 +45,13 @@ if (!verifyCsrfToken($csrfToken)) {
 try {
     $pdo->beginTransaction();
 
-    // Lock the student row to prevent concurrent reservation requests.
+    // Lock the active student row.
     $stmt = $pdo->prepare(
         "SELECT id
          FROM utilisateurs
          WHERE id = :user_id
+         AND role = 'etudiant'
+         AND actif = 1
          FOR UPDATE"
     );
     $stmt->execute([':user_id' => $userId]);
@@ -57,7 +59,7 @@ try {
 
     if (!$student) {
         $pdo->rollBack();
-        sendResponse(false, 'Student account not found.');
+        sendResponse(false, 'Student account not found or inactive.');
     }
 
     // Lock the book row and check availability.
@@ -70,7 +72,7 @@ try {
     $stmt->execute([':id' => $bookId]);
     $book = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$book || (int)$book['nb_disponibles'] <= 0) {
+    if (!$book || (int) $book['nb_disponibles'] <= 0) {
         $pdo->rollBack();
         sendResponse(false, 'This book is not available.');
     }
@@ -88,7 +90,7 @@ try {
         ':book_id' => $bookId
     ]);
 
-    if ((int)$stmt->fetchColumn() > 0) {
+    if ((int) $stmt->fetchColumn() > 0) {
         $pdo->rollBack();
         sendResponse(false, 'You already have an active reservation for this book.');
     }
@@ -101,7 +103,7 @@ try {
          AND statut = 'en_attente'"
     );
     $stmt->execute([':user_id' => $userId]);
-    $pendingReservations = (int)$stmt->fetchColumn();
+    $pendingReservations = (int) $stmt->fetchColumn();
 
     // Count active loans.
     $stmt = $pdo->prepare(
@@ -111,7 +113,7 @@ try {
          AND statut IN ('en_cours', 'en_retard')"
     );
     $stmt->execute([':user_id' => $userId]);
-    $activeLoans = (int)$stmt->fetchColumn();
+    $activeLoans = (int) $stmt->fetchColumn();
 
     if ($pendingReservations + $activeLoans >= 3) {
         $pdo->rollBack();
@@ -127,7 +129,7 @@ try {
     );
     $stmt->execute([':user_id' => $userId]);
 
-    if ((int)$stmt->fetchColumn() > 0) {
+    if ((int) $stmt->fetchColumn() > 0) {
         $pdo->rollBack();
         sendResponse(false, 'You cannot reserve a book while you have an overdue loan.');
     }

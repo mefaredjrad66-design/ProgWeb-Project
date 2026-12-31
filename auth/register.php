@@ -1,6 +1,8 @@
+
 <?php
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/db.php';
+
 $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
           $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 
@@ -8,9 +10,10 @@ $erreur = "";
 $succes = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
 
-    if (!verifyCsrfToken($token)) {
+    if (!is_string($token) || !verifyCsrfToken($token)) {
         http_response_code(403);
 
         if ($isAjax) {
@@ -26,25 +29,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $nom = trim($_POST['nom'] ?? '');
-    $prenom = trim($_POST['prenom'] ?? '');
-    $matricule = trim($_POST['matricule'] ?? '');
-    $groupe = trim($_POST['groupe'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $fields = ['nom', 'prenom', 'matricule', 'groupe', 'email'];
+    $data = [];
+
+    foreach ($fields as $field) {
+        $value = $_POST[$field] ?? '';
+
+        if (!is_string($value)) {
+            $erreur = "Invalid form data.";
+            break;
+        }
+
+        $data[$field] = trim($value);
+    }
+
     $mot_de_passe = $_POST['mot_de_passe'] ?? '';
 
-    if (
-        empty($nom) ||
-        empty($prenom) ||
-        empty($matricule) ||
-        empty($groupe) ||
-        empty($email) ||
-        empty($mot_de_passe)
-    ) {
-        $erreur = "All fields are required.";
+    if (!is_string($mot_de_passe)) {
+        $erreur = "Invalid password.";
     }
-    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreur = "Invalid email address.";
+
+    if ($erreur === "") {
+
+        $nom = $data['nom'];
+        $prenom = $data['prenom'];
+        $matricule = $data['matricule'];
+        $groupe = $data['groupe'];
+        $email = $data['email'];
+
+        if (
+            $nom === '' ||
+            $prenom === '' ||
+            $matricule === '' ||
+            $groupe === '' ||
+            $email === '' ||
+            $mot_de_passe === ''
+        ) {
+            $erreur = "All fields are required.";
+        }
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreur = "Invalid email address.";
+        }
+        elseif (strlen($mot_de_passe) < 8) {
+            $erreur = "Password must contain at least 8 characters.";
+        }
+        elseif (
+            mb_strlen($nom, 'UTF-8') > 50 ||
+            mb_strlen($prenom, 'UTF-8') > 50 ||
+            mb_strlen($matricule, 'UTF-8') > 20 ||
+            mb_strlen($groupe, 'UTF-8') > 10 ||
+            mb_strlen($email, 'UTF-8') > 100
+        ) {
+            $erreur = "One or more fields exceed the allowed length.";
+        }
     }
 
     if ($erreur === "") {
@@ -71,23 +108,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             PASSWORD_DEFAULT
         );
 
-        $sql = "INSERT INTO utilisateurs
-                (nom, prenom, matricule, groupe, email, mot_de_passe)
-                VALUES
-                (:nom, :prenom, :matricule, :groupe, :email, :mot_de_passe)";
+        if ($password_hash === false) {
+            $erreur = "Unable to create the account. Please try again.";
+        } else {
 
-        $stmt = $pdo->prepare($sql);
+            $sql = "INSERT INTO utilisateurs
+                    (nom, prenom, matricule, groupe, email, mot_de_passe)
+                    VALUES
+                    (:nom, :prenom, :matricule, :groupe, :email, :mot_de_passe)";
 
-        $stmt->execute([
-            ':nom' => $nom,
-            ':prenom' => $prenom,
-            ':matricule' => $matricule,
-            ':groupe' => $groupe,
-            ':email' => $email,
-            ':mot_de_passe' => $password_hash
-        ]);
+            try {
+                $stmt = $pdo->prepare($sql);
 
-        $succes = "Account created successfully!";
+                $stmt->execute([
+                    ':nom' => $nom,
+                    ':prenom' => $prenom,
+                    ':matricule' => $matricule,
+                    ':groupe' => $groupe,
+                    ':email' => $email,
+                    ':mot_de_passe' => $password_hash
+                ]);
+
+                $succes = "Account created successfully!";
+
+            } catch (PDOException $e) {
+
+                if ($e->getCode() === '23000') {
+                    $erreur = "Email or Student ID is already in use.";
+                } else {
+                    error_log($e->getMessage());
+                    $erreur = "Unable to create the account. Please try again.";
+                }
+            }
+        }
     }
 
     if ($isAjax) {
@@ -121,53 +174,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2 class="text-center">BiblioUniv</h2>
         <h4 class="text-center mb-4">Create an account</h4>
 
-        <?php if ($erreur != '') { ?>
+        <?php if ($erreur !== '') { ?>
             <div class="alert alert-danger">
-                <?php echo htmlspecialchars($erreur); ?>
+                <?php echo htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         <?php } ?>
 
-        <?php if ($succes != '') { ?>
+        <?php if ($succes !== '') { ?>
             <div class="alert alert-success">
-                <?php echo htmlspecialchars($succes); ?>
+                <?php echo htmlspecialchars($succes, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         <?php } ?>
 
         <form method="POST" id="registerForm">
-            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+            <input
+                type="hidden"
+                name="csrf"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
             <div id="responseMessage"></div>
 
             <div class="mb-3">
                 <label class="form-label">Name</label>
-                <input type="text" name="nom" id="nom" class="form-control" required>
+                <input type="text" name="nom" id="nom" class="form-control" maxlength="50" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">First Name</label>
-                <input type="text" name="prenom" id="prenom" class="form-control" required>
+                <input type="text" name="prenom" id="prenom" class="form-control" maxlength="50" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Student ID</label>
-                <input type="text" name="matricule" id="matricule" class="form-control" required>
+                <input type="text" name="matricule" id="matricule" class="form-control" maxlength="20" required>
                 <div id="matriculeMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Group</label>
-                <input type="text" name="groupe" id="groupe" class="form-control" required>
+                <input type="text" name="groupe" id="groupe" class="form-control" maxlength="10" required>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Email</label>
-                <input type="email" name="email" id="email" class="form-control" required>
+                <input type="email" name="email" id="email" class="form-control" maxlength="100" required>
                 <div id="emailMessage" class="small mt-1"></div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Password</label>
-                <input type="password" name="mot_de_passe" id="mot_de_passe" class="form-control" required>
+                <input
+                    type="password"
+                    name="mot_de_passe"
+                    id="mot_de_passe"
+                    class="form-control"
+                    minlength="8"
+                    required
+                >
             </div>
 
             <button type="submit" name="register" class="btn btn-primary w-100">
@@ -184,11 +249,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="text-center">
             <a href="../index.php">Back to Home</a>
         </div>
-
     </div>
 </div>
-
 <script src="../assets/js/register.js"></script>
-
 </body>
 </html>

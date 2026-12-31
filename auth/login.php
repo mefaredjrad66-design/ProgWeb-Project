@@ -1,48 +1,86 @@
+
 <?php
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/db.php';
 
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $token = $_POST['csrf'] ?? $_POST['csrf_token'] ?? '';
 
-    if (!verifyCsrfToken($token)) {
+    if (!is_string($token) || !verifyCsrfToken($token)) {
         http_response_code(403);
         exit('Invalid CSRF token.');
     }
 
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
+    $email = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
 
-    $result = $pdo->prepare("SELECT * FROM utilisateurs WHERE email = ?");
-$result->execute([$email]);
-
-$user = $result->fetch(PDO::FETCH_ASSOC);
-
-    if ($user && password_verify($password, $user['mot_de_passe'])) {
-
-        if ($user['actif'] == 1) {
-
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['nom'] = $user['nom'];
-            $_SESSION['prenom'] = $user['prenom'];
-            $_SESSION['role'] = $user['role'];
-
-            if ($user['role'] == 'admin') {
-                header('Location: ../admin/dashboard.php');
-                exit;
-            } else {
-                header('Location: ../etudiant/dashboard.php');
-                exit;
-            }
-
-        } else {
-            $error = "Your account is inactive.";
-        }
-
+    if (!is_string($email) || !is_string($password)) {
+        $error = "Invalid form data.";
     } else {
-        $error = "Incorrect email or password.";
+
+        $email = trim($email);
+
+        if ($email === '' || $password === '') {
+            $error = "All fields are required.";
+        }
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = "Invalid email address.";
+        }
+        else {
+
+            $sql = "SELECT id, nom, prenom, email, mot_de_passe, role, actif
+                    FROM utilisateurs
+                    WHERE email = :email
+                    LIMIT 1";
+
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->execute([
+                ':email' => $email
+            ]);
+
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (
+                $user &&
+                !empty($user['mot_de_passe']) &&
+                password_verify($password, $user['mot_de_passe'])
+            ) {
+
+                if ((int)$user['actif'] !== 1) {
+                    $error = "Your account is inactive.";
+                }
+                elseif (
+                    $user['role'] !== 'admin' &&
+                    $user['role'] !== 'etudiant'
+                ) {
+                    $error = "Invalid account permissions.";
+                }
+                else {
+
+                    session_regenerate_id(true);
+
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['nom'] = $user['nom'];
+                    $_SESSION['prenom'] = $user['prenom'];
+                    $_SESSION['role'] = $user['role'];
+
+                    if ($user['role'] === 'admin') {
+                        header('Location: ../admin/dashboard.php');
+                        exit;
+                    }
+
+                    header('Location: ../etudiant/dashboard.php');
+                    exit;
+                }
+
+            } else {
+                $error = "Incorrect email or password.";
+            }
+        }
     }
 }
 ?>
@@ -64,23 +102,39 @@ $user = $result->fetch(PDO::FETCH_ASSOC);
         <h2 class="text-center">BiblioUniv</h2>
         <h4 class="text-center mb-4">Log in</h4>
 
-        <?php if ($error != '') { ?>
+        <?php if ($error !== '') { ?>
             <div class="alert alert-danger">
-                <?php echo htmlspecialchars($error); ?>
+                <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         <?php } ?>
 
         <form method="POST">
-            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+            <input
+                type="hidden"
+                name="csrf"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
 
             <div class="mb-3">
                 <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" required>
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    maxlength="100"
+                    required
+                >
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control" required>
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    required
+                >
             </div>
 
             <button type="submit" class="btn btn-primary w-100">
