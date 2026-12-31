@@ -1,4 +1,4 @@
-﻿# BiblioUniv â€“ University Library Management System
+# BiblioUniv – University Library Management System
 
 ## Project Overview
 
@@ -94,18 +94,18 @@ Open the following URL:
 
 ## Project Structure
 
-- `admin/` â€“ Administrator pages.
-- `ajax/` â€“ AJAX endpoints.
-- `assets/` â€“ CSS, JavaScript and images.
-- `auth/` â€“ Authentication pages.
-- `database/` â€“ Database SQL file.
-- `etudiant/` â€“ Student pages.
-- `includes/` â€“ Shared PHP files and database connection.
-- `scripts/` â€“ Maintenance scripts.
-- `catalogue.php` â€“ Public book catalogue.
-- `contact.php` â€“ Contact page.
-- `index.php` â€“ Homepage.
-- `livre.php` â€“ Book details.
+- `admin/` – Administrator pages.
+- `ajax/` – AJAX endpoints.
+- `assets/` – CSS, JavaScript and images.
+- `auth/` – Authentication pages.
+- `database/` – Database SQL file.
+- `etudiant/` – Student pages.
+- `includes/` – Shared PHP files and database connection.
+- `scripts/` – Maintenance scripts.
+- `catalogue.php` – Public book catalogue.
+- `contact.php` – Contact page.
+- `index.php` – Homepage.
+- `livre.php` – Book details.
 
 ## Maintenance
 
