@@ -134,5 +134,5 @@ The project includes:
 
 Developed as a university web programming project.
 
-**Project:** BiblioUniv  
+**Project:** BiblioUniv
 **Repository:** https://github.com/mefaredjrad66-design/ProgWeb-Project

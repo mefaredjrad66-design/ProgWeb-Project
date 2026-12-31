@@ -1,6 +1,7 @@
 
 <?php
 require_once('includes/db.php');
+require_once('includes/book_cover.php');
 
 $sql = "SELECT * FROM livres
         ORDER BY date_ajout DESC
@@ -49,17 +50,17 @@ include('includes/header.php');
 
                     <div class="book-cover">
 
-                        <?php if (!empty($book['couverture'])): ?>
+                        <?php
+                        $coverUrl = getBookCoverUrl($book['couverture'] ?? '');
+                        ?>
 
+                        <?php if ($coverUrl !== ''): ?>
                             <img
-                                src="assets/uploads/<?php echo htmlspecialchars($book['couverture']); ?>"
+                                src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8'); ?>"
                                 alt="<?php echo htmlspecialchars($book['titre']); ?>"
                             >
-
                         <?php else: ?>
-
                             <span>No Cover Available</span>
-
                         <?php endif; ?>
 
                     </div>
