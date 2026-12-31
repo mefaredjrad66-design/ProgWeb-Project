@@ -2,6 +2,7 @@
 <?php
 
 require_once('../includes/db.php');
+require_once('../includes/book_cover.php');
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -86,9 +87,14 @@ if (empty($books)) {
         $booksHtml .= '<div class="book-card">';
         $booksHtml .= '<div class="book-cover">';
 
-        if ($cover !== '') {
-            $coverPath = $isStudent ? '../assets/uploads/' : 'assets/uploads/';
-            $booksHtml .= '<img src="' . $coverPath . $cover . '" alt="' . $title . '">';
+        $coverUrl = getBookCoverUrl(
+            $book['couverture'] ?? '',
+            $isStudent ? '../' : ''
+        );
+
+        if ($coverUrl !== '') {
+            $safeCoverUrl = htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8');
+            $booksHtml .= '<img src="' . $safeCoverUrl . '" alt="' . $title . '">';
         } else {
             $booksHtml .= '<span>No Cover Available</span>';
         }

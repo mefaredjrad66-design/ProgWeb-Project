@@ -1,6 +1,7 @@
 
 <?php
 require_once('includes/db.php');
+require_once('includes/book_cover.php');
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
 
@@ -31,16 +32,20 @@ include('includes/header.php');
 
                 <h1><?php echo htmlspecialchars($book['titre']); ?></h1>
 
-                <?php if (!empty($book['couverture'])): ?>
+                <?php
+                $coverUrl = getBookCoverUrl($book['couverture'] ?? '');
+                ?>
 
-                    <div class="details-cover">
+                <div class="details-cover">
+                    <?php if ($coverUrl !== ''): ?>
                         <img
-                            src="assets/uploads/<?php echo htmlspecialchars($book['couverture']); ?>"
+                            src="<?php echo htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8'); ?>"
                             alt="<?php echo htmlspecialchars($book['titre']); ?>"
                         >
-                    </div>
-
-                <?php endif; ?>
+                    <?php else: ?>
+                        <span>No Cover Available</span>
+                    <?php endif; ?>
+                </div>
 
                 <table class="table book-info">
 
