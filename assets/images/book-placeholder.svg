@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#294F78"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)"/>
+  <rect x="110" y="105" width="180" height="220" rx="10"
+        fill="#F2F4F7" opacity="0.96"/>
+  <path d="M200 125 V305" stroke="#1E3A5F" stroke-width="5"/>
+  <path d="M130 145 Q165 130 195 150 V285 Q165 265 130 280 Z"
+        fill="#DCE5EF"/>
+  <path d="M205 150 Q240 130 270 145 V280 Q240 265 205 285 Z"
+        fill="#FFFFFF"/>
+  <path d="M145 175 H180 M145 195 H180 M220 175 H255 M220 195 H255"
+        stroke="#1E3A5F" stroke-width="5" stroke-linecap="round"/>
+  <text x="200" y="380" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="25"
+        font-weight="bold" fill="#FFFFFF">BIBLIOUNIV</text>
+  <text x="200" y="415" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="17"
+        fill="#F2B134">BOOK COVER</text>
+</svg>

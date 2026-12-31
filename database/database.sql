@@ -151,7 +151,7 @@ INSERT INTO reservations
 (utilisateur_id, livre_id, date_reservation, statut)
 VALUES
 (2, 6, '2026-12-20', 'en_attente'),
-(3, 7, '2026-12-21', 'validee'),
+(3, 7, '2026-12-21', 'en_attente'),
 (4, 8, '2026-12-22', 'refusee'),
 (5, 9, '2026-12-23', 'annulee');
 INSERT INTO messages
