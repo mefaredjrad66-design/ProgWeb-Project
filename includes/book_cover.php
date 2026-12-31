@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 function getBookCoverUrl($filename, $prefix = '')
 {
