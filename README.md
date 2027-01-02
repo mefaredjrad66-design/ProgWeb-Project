@@ -74,14 +74,14 @@ Start the following services:
 
 ### Test Accounts (from `database/database.sql`)
 
-| Role | Email | Student ID | Password |
-| :--- | :--- | :--- | :--- |
-| Administrator | `admin@bibliouniv.dz` | `ADMIN001` | `Admin123!` |
-| Student 1 | `student1@bibliouniv.dz` | `2026001` | `[TODO: add demo student password]` |
-| Student 2 | `student2@bibliouniv.dz` | `2026002` | `[TODO: add demo student password]` |
-| Student 3 | `student3@bibliouniv.dz` | `2026003` | `[TODO: add demo student password]` |
-| Student 4 | `student4@bibliouniv.dz` | `2026004` | `[TODO: add demo student password]` |
-| Student 5 | `student5@bibliouniv.dz` | `2026005` | `[TODO: add demo student password]` |
+| Role | Email | Student ID | Password | Seed Data Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| Administrator | `admin@bibliouniv.dz` | `ADMIN001` | `Admin123!` | Full admin access |
+| Student 1 | `student1@bibliouniv.dz` | `2026001` | `Student123!` | Overdue loan + pending reservation |
+| Student 2 | `student2@bibliouniv.dz` | `2026002` | `Student123!` | Overdue loan + pending reservation |
+| Student 3 | `student3@bibliouniv.dz` | `2026003` | `Student123!` | Active loan (can reserve books) |
+| Student 4 | `student4@bibliouniv.dz` | `2026004` | `Student123!` | Active loan (can reserve books) |
+| Student 5 | `student5@bibliouniv.dz` | `2026005` | `Student123!` | Returned loan (history example) |
 
 ### 4. Configure the Database Connection
 

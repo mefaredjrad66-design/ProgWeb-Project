@@ -80,11 +80,11 @@ VALUES
  INSERT INTO utilisateurs
 (nom, prenom, matricule, groupe, email, mot_de_passe, role, actif)
 VALUES
-('Boumous', 'Sohaib', '2026001', 'G5', 'student1@bibliouniv.dz', '$2y$10$9EUjATmRQBmiROrfBGyI9upRdL2g9GMAWIK8ClcGvoynbsyEcBiaO', 'etudiant', 1),
-('Mefaredj', 'Radhi', '2026002', 'G5', 'student2@bibliouniv.dz', '$2y$10$9EUjATmRQBmiROrfBGyI9upRdL2g9GMAWIK8ClcGvoynbsyEcBiaO', 'etudiant', 1),
-('Metallaoui', 'Nazim', '2026003', 'G5', 'student3@bibliouniv.dz', '$2y$10$9EUjATmRQBmiROrfBGyI9upRdL2g9GMAWIK8ClcGvoynbsyEcBiaO', 'etudiant', 1),
-('Djouada', 'Moncef', '2026004', 'G5', 'student4@bibliouniv.dz', '$2y$10$9EUjATmRQBmiROrfBGyI9upRdL2g9GMAWIK8ClcGvoynbsyEcBiaO', 'etudiant', 1),
-('Redjil', 'Abderrehman', '2026005', 'G3', 'student5@bibliouniv.dz', '$2y$10$9EUjATmRQBmiROrfBGyI9upRdL2g9GMAWIK8ClcGvoynbsyEcBiaO', 'etudiant', 1);
+('Boumous', 'Sohaib', '2026001', 'G5', 'student1@bibliouniv.dz', '$2y$10$cxNHXxVqCeXOyyF9HQvABOIvl6s2gkRb2UR0oTXoQfZdL5VbP3DqG', 'etudiant', 1),
+('Mefaredj', 'Radhi', '2026002', 'G5', 'student2@bibliouniv.dz', '$2y$10$cxNHXxVqCeXOyyF9HQvABOIvl6s2gkRb2UR0oTXoQfZdL5VbP3DqG', 'etudiant', 1),
+('Metallaoui', 'Nazim', '2026003', 'G5', 'student3@bibliouniv.dz', '$2y$10$cxNHXxVqCeXOyyF9HQvABOIvl6s2gkRb2UR0oTXoQfZdL5VbP3DqG', 'etudiant', 1),
+('Djouada', 'Moncef', '2026004', 'G5', 'student4@bibliouniv.dz', '$2y$10$cxNHXxVqCeXOyyF9HQvABOIvl6s2gkRb2UR0oTXoQfZdL5VbP3DqG', 'etudiant', 1),
+('Redjil', 'Abderrehman', '2026005', 'G3', 'student5@bibliouniv.dz', '$2y$10$cxNHXxVqCeXOyyF9HQvABOIvl6s2gkRb2UR0oTXoQfZdL5VbP3DqG', 'etudiant', 1);
 
 INSERT INTO categories (nom, description)
 VALUES
