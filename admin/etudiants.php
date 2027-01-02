@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
@@ -40,7 +39,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$like, $like, $like]);
 $etudiants = $stmt->fetchAll();
 
-include __DIR__ . '/../includes/header.php';
+include __DIR__ . '/../includes/admin_header.php';
 ?>
 
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
@@ -96,5 +95,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 
 </main>
-
 <?php include __DIR__ . '/../includes/footer.php'; ?>

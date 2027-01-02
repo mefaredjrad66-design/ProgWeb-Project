@@ -6,9 +6,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const email = document.getElementById('email');
     const matricule = document.getElementById('matricule');
+    const password = document.getElementById('mot_de_passe');
+    const confirmPassword = document.getElementById('confirmation_mot_de_passe');
 
     const emailMessage = document.getElementById('emailMessage');
     const matriculeMessage = document.getElementById('matriculeMessage');
+    const confirmPasswordMessage = document.getElementById('confirmPasswordMessage');
+
+    function validatePasswordMatch() {
+        if (!password || !confirmPassword || !confirmPasswordMessage) return true;
+
+        if (confirmPassword.value === '') {
+            confirmPasswordMessage.textContent = '';
+            confirmPasswordMessage.className = 'small mt-1';
+            return false;
+        }
+
+        if (password.value !== confirmPassword.value) {
+            confirmPasswordMessage.textContent = 'Passwords do not match.';
+            confirmPasswordMessage.className = 'small mt-1 text-danger';
+            return false;
+        }
+
+        confirmPasswordMessage.textContent = 'Passwords match.';
+        confirmPasswordMessage.className = 'small mt-1 text-success';
+        return true;
+    }
+
+    if (password && confirmPassword) {
+        password.addEventListener('input', validatePasswordMatch);
+        confirmPassword.addEventListener('input', validatePasswordMatch);
+    }
 
     let emailTimer;
     let matriculeTimer;
@@ -123,6 +151,39 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (isSubmitting) return;
 
+            const nom = document.getElementById('nom')?.value.trim() || '';
+            const prenom = document.getElementById('prenom')?.value.trim() || '';
+            const matriculeVal = matricule?.value.trim() || '';
+            const groupe = document.getElementById('groupe')?.value.trim() || '';
+            const emailVal = email?.value.trim() || '';
+            const passwordVal = password?.value || '';
+            const confirmVal = confirmPassword?.value || '';
+
+            if (!nom || !prenom || !matriculeVal || !groupe || !emailVal || !passwordVal || !confirmVal) {
+                responseMessage.textContent = 'All fields are required.';
+                responseMessage.className = 'alert alert-danger';
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                responseMessage.textContent = 'Invalid email address.';
+                responseMessage.className = 'alert alert-danger';
+                return;
+            }
+
+            if (passwordVal.length < 8) {
+                responseMessage.textContent = 'Password must contain at least 8 characters.';
+                responseMessage.className = 'alert alert-danger';
+                return;
+            }
+
+            if (passwordVal !== confirmVal) {
+                responseMessage.textContent = 'Passwords do not match.';
+                responseMessage.className = 'alert alert-danger';
+                validatePasswordMatch();
+                return;
+            }
+
             isSubmitting = true;
 
             const formData = new FormData(form);
@@ -161,6 +222,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (matriculeMessage) {
                         matriculeMessage.textContent = '';
                         matriculeMessage.className = 'small mt-1';
+                    }
+
+                    if (confirmPasswordMessage) {
+                        confirmPasswordMessage.textContent = '';
+                        confirmPasswordMessage.className = 'small mt-1';
                     }
                 }
 

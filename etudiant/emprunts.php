@@ -1,4 +1,3 @@
-
 <?php
 
 require_once('../includes/db.php');
@@ -39,17 +38,23 @@ $emprunts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $activeLoans = 0;
 $overdueLoans = 0;
 $completedLoans = 0;
+$currentLoans = [];
 $history = [];
+$today = date('Y-m-d');
 
 foreach ($emprunts as $emprunt) {
-
-    if ($emprunt['statut'] === 'en_cours') {
-        $activeLoans++;
-    } elseif ($emprunt['statut'] === 'en_retard') {
-        $overdueLoans++;
-    } elseif ($emprunt['statut'] === 'rendu') {
+    if ($emprunt['statut'] === 'rendu') {
         $completedLoans++;
         $history[] = $emprunt;
+    } else {
+        $isOverdue = ($emprunt['statut'] === 'en_retard' || $emprunt['date_retour_prevue'] < $today);
+        $emprunt['is_overdue'] = $isOverdue;
+        $currentLoans[] = $emprunt;
+        if ($isOverdue) {
+            $overdueLoans++;
+        } else {
+            $activeLoans++;
+        }
     }
 }
 
@@ -113,19 +118,23 @@ include 'header-etudiant.php';
 
                     <tbody>
 
-                        <?php if (empty($emprunts)): ?>
+                        <?php if (empty($currentLoans)): ?>
 
                             <tr>
                                 <td colspan="4" class="text-center text-muted py-4">
-                                    No loans available.
+                                    No active loans at the moment.
                                 </td>
                             </tr>
 
                         <?php else: ?>
 
-                            <?php foreach ($emprunts as $emprunt): ?>
-
-                                <tr>
+                            <?php foreach ($currentLoans as $emprunt): ?>
+                                <?php
+                                $isOverdue = !empty($emprunt['is_overdue']);
+                                $label = $isOverdue ? 'Overdue' : 'Active';
+                                $badgeClass = $isOverdue ? 'bg-danger' : 'bg-primary';
+                                ?>
+                                <tr class="<?php echo $isOverdue ? 'table-danger' : ''; ?>">
                                     <td>
                                         <?php echo htmlspecialchars($emprunt['livre'], ENT_QUOTES, 'UTF-8'); ?>
                                     </td>
@@ -139,26 +148,6 @@ include 'header-etudiant.php';
                                     </td>
 
                                     <td>
-                                        <?php
-                                        $status = $emprunt['statut'];
-
-                                        $statusLabels = [
-                                            'en_cours' => 'Active',
-                                            'en_retard' => 'Overdue',
-                                            'rendu' => 'Returned'
-                                        ];
-
-                                        $label = $statusLabels[$status] ?? $status;
-
-                                        $badgeClass = 'bg-primary';
-
-                                        if ($status === 'en_retard') {
-                                            $badgeClass = 'bg-danger';
-                                        } elseif ($status === 'rendu') {
-                                            $badgeClass = 'bg-success';
-                                        }
-                                        ?>
-
                                         <span class="badge <?php echo $badgeClass; ?>">
                                             <?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?>
                                         </span>
@@ -240,5 +229,4 @@ include 'header-etudiant.php';
     </div>
 
 </main>
-
 <?php require_once('../includes/footer.php'); ?>

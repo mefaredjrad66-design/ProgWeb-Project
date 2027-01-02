@@ -16,19 +16,20 @@ The application provides separate interfaces for students and administrators to 
 - Contact the library.
 
 ### Student Area
-- Student registration and login.
-- View the student dashboard.
-- Browse and reserve books.
-- View and manage reservations.
-- Track current and previous loans.
+- Student registration (with password confirmation and AJAX email/student ID availability check) and login.
+- View the student dashboard (active loans, pending reservations, overdue books highlighted in red).
+- Browse and reserve available books (from both the catalogue and the book details page).
+- View and cancel pending reservations.
+- Track current loans (overdue highlighted in red) and completed loan history.
 - Update profile information and password.
 
 ### Admin Area
-- Admin authentication and dashboard.
-- Manage books and categories.
-- Manage student accounts.
+- Shared admin navigation bar across all administration pages.
+- Admin authentication and dashboard with Chart.js statistics.
+- Manage books (cover upload/fallback preview, copies count, AJAX deletion) and categories.
+- Manage student accounts (search, activate/deactivate).
 - Review and process reservations.
-- Manage loans and returns.
+- Manage loans and returns (including overdue loans filter and highlighting).
 - View and manage contact messages.
 
 ## Technologies Used
@@ -69,7 +70,18 @@ Start the following services:
 3. Import the file `database/database.sql`.
 4. The database `bibliouniv` and its tables will be created.
 
-**Important:** The SQL file includes demonstration accounts and sample data. Review the supplied credentials with the project team before using the application.
+**Important:** The SQL file includes demonstration accounts and sample data. Review and verify the demonstration passwords below before submission.
+
+### Test Accounts (from `database/database.sql`)
+
+| Role | Email | Student ID | Password |
+| :--- | :--- | :--- | :--- |
+| Administrator | `admin@bibliouniv.dz` | `ADMIN001` | `[TODO: add demo admin password]` |
+| Student 1 | `student1@bibliouniv.dz` | `2026001` | `[TODO: add demo student password]` |
+| Student 2 | `student2@bibliouniv.dz` | `2026002` | `[TODO: add demo student password]` |
+| Student 3 | `student3@bibliouniv.dz` | `2026003` | `[TODO: add demo student password]` |
+| Student 4 | `student4@bibliouniv.dz` | `2026004` | `[TODO: add demo student password]` |
+| Student 5 | `student5@bibliouniv.dz` | `2026005` | `[TODO: add demo student password]` |
 
 ### 4. Configure the Database Connection
 
@@ -116,7 +128,7 @@ The script below updates overdue loans:
 It must be executed from the command line, not through a web browser:
 
 ```bash
-C:\xampp3\php\php.exe scripts/update_overdue_loans.php
+C:\xampp\php\php.exe scripts/update_overdue_loans.php
 ```
 
 ## Security
@@ -129,6 +141,20 @@ The project includes:
 - Input validation.
 - Role-based access checks.
 - Protection of the overdue-loan maintenance script from browser execution.
+
+## Team Members
+
+| No. | Last Name | First Name | Group |
+| :--- | :--- | :--- | :--- |
+| 1 | Boumous | Sohaib | G5 |
+| 2 | Mefaredj | Radhi | G5 |
+| 3 | Metallaoui | Nazim | G5 |
+| 4 | Djouada | Moncef | G5 |
+| 5 | Redjil | Abderrehman | G3 *(confirm if included)* |
+
+## Demonstration Video
+
+- **YouTube Demo Video (2–5 min):** `[TODO: paste YouTube link here]`
 
 ## Academic Project
 

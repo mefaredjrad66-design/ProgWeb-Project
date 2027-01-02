@@ -1,4 +1,3 @@
-
 <?php
 
 require_once('../includes/db.php');
@@ -18,21 +17,21 @@ $conditions = [];
 $params = [];
 
 if ($search !== '') {
-    $conditions[] = "(titre LIKE :search1 OR auteur LIKE :search2 OR isbn LIKE :search3)";
+    $conditions[] = "(livres.titre LIKE :search1 OR livres.auteur LIKE :search2 OR livres.isbn LIKE :search3)";
     $params['search1'] = "%$search%";
     $params['search2'] = "%$search%";
     $params['search3'] = "%$search%";
 }
 
 if ($category > 0) {
-    $conditions[] = "categorie_id = :category";
+    $conditions[] = "livres.categorie_id = :category";
     $params['category'] = $category;
 }
 
 if ($availability === 'available') {
-    $conditions[] = "nb_disponibles > 0";
+    $conditions[] = "livres.nb_disponibles > 0";
 } elseif ($availability === 'unavailable') {
-    $conditions[] = "nb_disponibles = 0";
+    $conditions[] = "livres.nb_disponibles = 0";
 }
 
 $where = '';
@@ -53,9 +52,11 @@ if ($totalPages > 0 && $page > $totalPages) {
 
 $offset = ($page - 1) * $limit;
 
-$sql = "SELECT * FROM livres
+$sql = "SELECT livres.*, categories.nom AS categorie
+        FROM livres
+        LEFT JOIN categories ON livres.categorie_id = categories.id
         $where
-        ORDER BY date_ajout DESC
+        ORDER BY livres.date_ajout DESC
         LIMIT :limit OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
@@ -81,8 +82,8 @@ if (empty($books)) {
         $id = (int) $book['id'];
         $title = htmlspecialchars($book['titre'], ENT_QUOTES, 'UTF-8');
         $author = htmlspecialchars($book['auteur'], ENT_QUOTES, 'UTF-8');
+        $categoryName = htmlspecialchars($book['categorie'] ?? 'Not specified', ENT_QUOTES, 'UTF-8');
         $isbn = htmlspecialchars($book['isbn'] ?? '', ENT_QUOTES, 'UTF-8');
-        $cover = htmlspecialchars($book['couverture'] ?? '', ENT_QUOTES, 'UTF-8');
 
         $booksHtml .= '<div class="book-card">';
         $booksHtml .= '<div class="book-cover">';
@@ -103,6 +104,7 @@ if (empty($books)) {
         $booksHtml .= '<div class="book-body">';
         $booksHtml .= '<h3>' . $title . '</h3>';
         $booksHtml .= '<p>' . $author . '</p>';
+        $booksHtml .= '<p><strong>Category:</strong> ' . $categoryName . '</p>';
         $booksHtml .= '<p>ISBN: ' . $isbn . '</p>';
 
         if ($book['nb_disponibles'] > 0) {

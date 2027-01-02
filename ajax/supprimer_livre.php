@@ -27,10 +27,25 @@ if (!filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_r
 require __DIR__ . '/../includes/db.php';
 
 try {
-    $stmt = $pdo->prepare('DELETE FROM livres WHERE id = ?');
-    $stmt->execute([(int) $_POST['id']]);
+    $id = (int) $_POST['id'];
 
-    echo json_encode(['ok' => $stmt->rowCount() > 0]);
+    $selectStmt = $pdo->prepare('SELECT couverture FROM livres WHERE id = ?');
+    $selectStmt->execute([$id]);
+    $coverFile = $selectStmt->fetchColumn();
+
+    $stmt = $pdo->prepare('DELETE FROM livres WHERE id = ?');
+    $stmt->execute([$id]);
+
+    $deleted = $stmt->rowCount() > 0;
+
+    if ($deleted && !empty($coverFile)) {
+        $coverPath = __DIR__ . '/../assets/uploads/' . basename($coverFile);
+        if (is_file($coverPath)) {
+            @unlink($coverPath);
+        }
+    }
+
+    echo json_encode(['ok' => $deleted]);
 } catch (PDOException $e) {
     echo json_encode([
         'ok' => false,

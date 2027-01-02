@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
@@ -24,33 +23,12 @@ $stats = $pdo->query('
     GROUP BY categories.id, categories.nom
 ')->fetchAll();
 
-include __DIR__ . '/../includes/header.php';
+include __DIR__ . '/../includes/admin_header.php';
 ?>
 
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 
     <h1>Admin Dashboard</h1>
-
-    <div>
-        <a href="/ProgWeb-Project/admin/categories.php">Categories</a> |
-        <a href="/ProgWeb-Project/admin/livres.php">Books</a> |
-        <a href="/ProgWeb-Project/admin/etudiants.php">Students</a> |
-        <a href="/ProgWeb-Project/admin/reservations.php">Reservations</a> |
-        <a href="/ProgWeb-Project/admin/emprunts.php">Loans</a> |
-        <a href="/ProgWeb-Project/admin/messages.php">Messages</a> |
-
-        <form action="/ProgWeb-Project/auth/logout.php" method="POST" class="d-inline">
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-            >
-
-            <button type="submit" class="btn btn-link text-danger p-0">
-                Logout
-            </button>
-        </form>
-    </div>
 
     <p>Books: <?= $nbLivres ?></p>
     <p>Categories: <?= $nbCategories ?></p>
@@ -89,5 +67,4 @@ new Chart(document.getElementById('graphe'), {
     }
 });
 </script>
-
 <?php include __DIR__ . '/../includes/footer.php'; ?>

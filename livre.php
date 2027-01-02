@@ -1,5 +1,5 @@
-
 <?php
+require_once('includes/csrf.php');
 require_once('includes/db.php');
 require_once('includes/book_cover.php');
 
@@ -107,6 +107,14 @@ include('includes/header.php');
                     </tr>
 
                 </table>
+
+                <?php if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'etudiant' && (int) $book['nb_disponibles'] > 0): ?>
+                    <input type="hidden" id="reserve-csrf-token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <button type="button" class="btn-search mb-3" onclick="reserverLivre(<?php echo (int) $book['id']; ?>)">
+                        Reserve this book
+                    </button>
+                    <script src="ajax/reserve.js"></script>
+                <?php endif; ?>
 
             <?php else: ?>
 

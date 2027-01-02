@@ -1,4 +1,3 @@
-
 <?php
 require_once '../includes/csrf.php';
 require_once '../includes/db.php';
@@ -240,5 +239,4 @@ require_once 'header-etudiant.php';
     </div>
 
 </div>
-
 <?php require_once '../includes/footer.php'; ?>

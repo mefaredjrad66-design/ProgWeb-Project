@@ -26,7 +26,7 @@ if (isset($_POST['id'], $_POST['action'])) {
     if ($_POST['action'] === 'refuser') {
         $stmt = $pdo->prepare("UPDATE reservations SET statut = 'refusee' WHERE id = ? AND statut = 'en_attente'");
         $stmt->execute([$_POST['id']]);
-        header('Location: /ProgWeb-Project/admin/reservations.php');
+        header('Location: reservations.php');
         exit;
     }
 
@@ -70,7 +70,7 @@ if (isset($_POST['id'], $_POST['action'])) {
         $stmt->execute([$_POST['id']]);
 
         $pdo->commit();
-        header('Location: /ProgWeb-Project/admin/reservations.php');
+        header('Location: reservations.php');
         exit;
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -85,7 +85,7 @@ $reservations = $pdo->query('SELECT r.*, u.nom, u.prenom, l.titre
     ORDER BY r.date_reservation DESC')->fetchAll();
 $labels = ['en_attente' => 'Pending', 'validee' => 'Approved', 'refusee' => 'Rejected', 'annulee' => 'Cancelled'];
 
-include '../includes/header.php';
+include __DIR__ . '/../includes/admin_header.php';
 ?>
 <div class="container my-4">
 <h1>Reservations</h1>
@@ -100,7 +100,7 @@ include '../includes/header.php';
     <td><?= htmlspecialchars($labels[$r['statut']] ?? $r['statut']) ?></td>
     <td>
       <?php if ($r['statut'] === 'en_attente'): ?>
-      <form method="post" action="/ProgWeb-Project/admin/reservations.php">
+      <form method="post" action="reservations.php">
         <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <input type="hidden" name="id" value="<?= $r['id'] ?>">
         <button class="btn btn-success btn-sm" name="action" value="valider">Approve</button>

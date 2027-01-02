@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             paginationContainer.innerHTML = data.paginationHtml;
 
-            const url = new URL('catalogue.php', window.location.origin);
+            const url = new URL('catalogue.php', window.location.href);
 
             url.search = params.toString();
 

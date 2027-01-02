@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -51,7 +50,8 @@ $stmt = $pdo->prepare("
     SELECT COUNT(*)
     FROM emprunts
     WHERE utilisateur_id = :id
-    AND statut = 'en_retard'
+    AND statut <> 'rendu'
+    AND (statut = 'en_retard' OR date_retour_prevue < CURDATE())
 ");
 
 $stmt->execute([':id' => $userId]);
@@ -179,10 +179,16 @@ include 'header-etudiant.php';
                     <tbody>
 
                         <?php if (count($loans) > 0): ?>
-
+                            <?php $today = date('Y-m-d'); ?>
                             <?php foreach ($loans as $loan): ?>
-
-                                <tr>
+                                <?php
+                                $isOverdue = $loan['statut'] !== 'rendu'
+                                    && ($loan['statut'] === 'en_retard' || $loan['date_retour_prevue'] < $today);
+                                $effectiveStatus = $isOverdue ? 'en_retard' : $loan['statut'];
+                                $statusLabels = ['en_cours' => 'Active', 'en_retard' => 'Overdue', 'rendu' => 'Returned'];
+                                $badgeClass = $isOverdue ? 'bg-danger' : ($effectiveStatus === 'rendu' ? 'bg-success' : 'bg-primary');
+                                ?>
+                                <tr class="<?= $isOverdue ? 'table-danger' : '' ?>">
                                     <td>
                                         <?= htmlspecialchars($loan['titre']) ?>
                                     </td>
@@ -196,7 +202,9 @@ include 'header-etudiant.php';
                                     </td>
 
                                     <td>
-                                        <?= htmlspecialchars($loan['statut']) ?>
+                                        <span class="badge <?= $badgeClass ?>">
+                                            <?= htmlspecialchars($statusLabels[$effectiveStatus] ?? $effectiveStatus) ?>
+                                        </span>
                                     </td>
                                 </tr>
 
@@ -224,5 +232,4 @@ include 'header-etudiant.php';
 
 </main>
 
-</body>
-</html>
+<?php require_once '../includes/footer.php'; ?>
