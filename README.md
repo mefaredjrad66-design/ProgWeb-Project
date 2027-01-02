@@ -76,7 +76,7 @@ Start the following services:
 
 | Role | Email | Student ID | Password |
 | :--- | :--- | :--- | :--- |
-| Administrator | `admin@bibliouniv.dz` | `ADMIN001` | `[TODO: add demo admin password]` |
+| Administrator | `admin@bibliouniv.dz` | `ADMIN001` | `Admin123!` |
 | Student 1 | `student1@bibliouniv.dz` | `2026001` | `[TODO: add demo student password]` |
 | Student 2 | `student2@bibliouniv.dz` | `2026002` | `[TODO: add demo student password]` |
 | Student 3 | `student3@bibliouniv.dz` | `2026003` | `[TODO: add demo student password]` |
