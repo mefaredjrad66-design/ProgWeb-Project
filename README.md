@@ -150,7 +150,6 @@ The project includes:
 | 2 | Mefaredj | Radhi | G5 |
 | 3 | Metallaoui | Nazim | G5 |
 | 4 | Djouada | Moncef | G5 |
-| 5 | Redjil | Abderrehman | G3 *(confirm if included)* |
 
 ## Demonstration Video
 
