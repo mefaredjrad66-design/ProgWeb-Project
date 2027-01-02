@@ -1,4 +1,3 @@
-
 <?php
 require_once('includes/db.php');
 require_once('includes/csrf.php');
@@ -79,7 +78,6 @@ include('includes/header.php');
 </main>
 
 <script src="assets/js/contact.js"></script>
-
 <?php
 include('includes/footer.php');
 ?>

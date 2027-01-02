@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
@@ -24,13 +23,13 @@ if (isset($_POST['lu_id'])) {
     $stmt = $pdo->prepare('UPDATE messages SET lu = 1 WHERE id = ?');
     $stmt->execute([$_POST['lu_id']]);
 
-    header('Location: /ProgWeb-Project/admin/messages.php');
+    header('Location: messages.php');
     exit;
 }
 
 $messages = $pdo->query('SELECT * FROM messages ORDER BY lu, date_envoi DESC')->fetchAll();
 
-include __DIR__ . '/../includes/header.php';
+include __DIR__ . '/../includes/admin_header.php';
 ?>
 
 <div class="container my-4">
@@ -70,7 +69,7 @@ include __DIR__ . '/../includes/header.php';
 
                     <?php else: ?>
 
-                        <form method="post" action="/ProgWeb-Project/admin/messages.php">
+                        <form method="post" action="messages.php">
 
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
 
@@ -99,5 +98,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 
 </div>
-
 <?php include __DIR__ . '/../includes/footer.php'; ?>

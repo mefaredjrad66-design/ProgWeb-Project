@@ -1,4 +1,3 @@
-
 <?php
 
 require_once('../includes/db.php');
@@ -52,7 +51,6 @@ $statusLabels = [
 ];
 
 ?>
-
 <?php include 'header-etudiant.php'; ?>
 
 <main class="container py-5">
@@ -250,5 +248,4 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-</body>
-</html>
+<?php require_once '../includes/footer.php'; ?>

@@ -1,8 +1,8 @@
-
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/book_cover.php';
 
 $erreur = '';
 $couverture = null;
@@ -256,7 +256,7 @@ $livres = $pdo->query(
 )->fetchAll();
 ?>
 
-<?php include '../includes/header.php'; ?>
+<?php include __DIR__ . '/../includes/admin_header.php'; ?>
 
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 
@@ -334,23 +334,25 @@ $messages = [
 <?php foreach ($livres as $l): ?>
     <li>
 
-        <?php if (!empty($l['couverture'])): ?>
-            <img
-                src="/ProgWeb-Project/assets/uploads/<?= htmlspecialchars($l['couverture']) ?>"
-                width="50"
-                alt="">
-        <?php endif; ?>
+        <?php
+        $coverUrl = getBookCoverUrl($l['couverture'] ?? '', '../');
+        ?>
+        <img
+            src="<?= htmlspecialchars($coverUrl, ENT_QUOTES, 'UTF-8') ?>"
+            width="50"
+            alt="<?= htmlspecialchars($l['titre'], ENT_QUOTES, 'UTF-8') ?>">
 
         <?= htmlspecialchars($l['titre']) ?>
         (<?= htmlspecialchars($l['categorie']) ?>)
+        — <strong><?= (int) $l['nb_disponibles'] ?>/<?= (int) $l['nb_exemplaires'] ?></strong> available
 
-        <a href="/ProgWeb-Project/admin/livres.php?edit=<?= $l['id'] ?>">
+        <a href="livres.php?edit=<?= (int) $l['id'] ?>">
             Edit
         </a>
 
         <button type="button"
                 class="btn-supprimer"
-                data-id="<?= $l['id'] ?>">
+                data-id="<?= (int) $l['id'] ?>">
             Delete
         </button>
 
@@ -371,7 +373,7 @@ document.querySelectorAll('.btn-supprimer').forEach(btn => {
         data.append('csrf', '<?= $_SESSION['csrf'] ?>');
 
         const res = await fetch(
-            '/ProgWeb-Project/ajax/supprimer_livre.php',
+            '../ajax/supprimer_livre.php',
             {
                 method: 'POST',
                 body: data

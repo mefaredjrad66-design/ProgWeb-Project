@@ -1,6 +1,6 @@
 <footer>
 <div class="container">
-<p class="text-center mb-0"><h5>BiblioUniv</h5></p>
+<h5 class="text-center mb-0">BiblioUniv</h5>
 </div>
 </footer>
 

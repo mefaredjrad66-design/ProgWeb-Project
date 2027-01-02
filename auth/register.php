@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/db.php';
@@ -44,8 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $mot_de_passe = $_POST['mot_de_passe'] ?? '';
+    $confirmation = $_POST['confirmation_mot_de_passe'] ?? '';
 
-    if (!is_string($mot_de_passe)) {
+    if (!is_string($mot_de_passe) || !is_string($confirmation)) {
         $erreur = "Invalid password.";
     }
 
@@ -63,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $matricule === '' ||
             $groupe === '' ||
             $email === '' ||
-            $mot_de_passe === ''
+            $mot_de_passe === '' ||
+            $confirmation === ''
         ) {
             $erreur = "All fields are required.";
         }
@@ -72,6 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         elseif (strlen($mot_de_passe) < 8) {
             $erreur = "Password must contain at least 8 characters.";
+        }
+        elseif ($mot_de_passe !== $confirmation) {
+            $erreur = "Passwords do not match.";
         }
         elseif (
             mb_strlen($nom, 'UTF-8') > 50 ||
@@ -233,6 +237,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     minlength="8"
                     required
                 >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Confirm Password</label>
+                <input
+                    type="password"
+                    name="confirmation_mot_de_passe"
+                    id="confirmation_mot_de_passe"
+                    class="form-control"
+                    minlength="8"
+                    required
+                >
+                <div id="confirmPasswordMessage" class="small mt-1"></div>
             </div>
 
             <button type="submit" name="register" class="btn btn-primary w-100">

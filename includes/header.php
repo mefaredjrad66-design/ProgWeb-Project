@@ -1,7 +1,16 @@
+<?php
+$docRoot = str_replace('\\', '/', rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\'));
+$appRoot = str_replace('\\', '/', realpath(__DIR__ . '/..') ?: '');
+$baseHref = '/ProgWeb-Project/';
+if ($docRoot !== '' && $appRoot !== '' && stripos($appRoot, $docRoot) === 0) {
+    $relative = trim(substr($appRoot, strlen($docRoot)), '/');
+    $baseHref = $relative === '' ? '/' : '/' . $relative . '/';
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <base href="/ProgWeb-Project/">
+    <base href="<?php echo htmlspecialchars($baseHref, ENT_QUOTES, 'UTF-8'); ?>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BiblioUniv</title>

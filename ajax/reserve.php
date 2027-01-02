@@ -1,4 +1,3 @@
-
 <?php
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -77,13 +76,13 @@ try {
         sendResponse(false, 'This book is not available.');
     }
 
-    // Prevent duplicate active reservations.
+    // Prevent duplicate pending reservations for the same book.
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM reservations
          WHERE utilisateur_id = :user_id
          AND livre_id = :book_id
-         AND statut IN ('en_attente', 'validee')"
+         AND statut = 'en_attente'"
     );
     $stmt->execute([
         ':user_id' => $userId,
@@ -92,7 +91,25 @@ try {
 
     if ((int) $stmt->fetchColumn() > 0) {
         $pdo->rollBack();
-        sendResponse(false, 'You already have an active reservation for this book.');
+        sendResponse(false, 'You already have a pending reservation for this book.');
+    }
+
+    // Prevent reserving a book already currently borrowed by the student.
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*)
+         FROM emprunts
+         WHERE utilisateur_id = :user_id
+         AND livre_id = :book_id
+         AND statut <> 'rendu'"
+    );
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':book_id' => $bookId
+    ]);
+
+    if ((int) $stmt->fetchColumn() > 0) {
+        $pdo->rollBack();
+        sendResponse(false, 'You already have an active loan for this book.');
     }
 
     // Count pending reservations.
@@ -120,12 +137,13 @@ try {
         sendResponse(false, 'You have reached the limit of 3 active reservations and loans.');
     }
 
-    // Prevent reservations when an overdue loan exists.
+    // Prevent reservations when an overdue loan exists (status or past due date).
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM emprunts
          WHERE utilisateur_id = :user_id
-         AND statut = 'en_retard'"
+         AND statut <> 'rendu'
+         AND (statut = 'en_retard' OR date_retour_prevue < CURDATE())"
     );
     $stmt->execute([':user_id' => $userId]);
 

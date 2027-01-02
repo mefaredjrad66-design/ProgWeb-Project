@@ -1,4 +1,3 @@
-
 <?php
 
 header('Content-Type: application/json; charset=utf-8');
@@ -45,12 +44,12 @@ if (
 }
 
 if (
-    strlen($name) < 2 ||
-    strlen($name) > 100 ||
-    strlen($subject) < 3 ||
-    strlen($subject) > 150 ||
-    strlen($message) < 10 ||
-    strlen($message) > 2000
+    mb_strlen($name, 'UTF-8') < 2 ||
+    mb_strlen($name, 'UTF-8') > 100 ||
+    mb_strlen($subject, 'UTF-8') < 3 ||
+    mb_strlen($subject, 'UTF-8') > 150 ||
+    mb_strlen($message, 'UTF-8') < 10 ||
+    mb_strlen($message, 'UTF-8') > 2000
 ) {
     echo json_encode([
         'success' => false,
@@ -60,7 +59,7 @@ if (
 }
 
 if (
-    strlen($email) > 150 ||
+    mb_strlen($email, 'UTF-8') > 150 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL)
 ) {
     echo json_encode([

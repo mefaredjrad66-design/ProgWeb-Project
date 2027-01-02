@@ -1,4 +1,3 @@
-
 <?php
 require_once('../includes/db.php');
 require_once('../includes/csrf.php');
@@ -75,5 +74,4 @@ require_once('header-etudiant.php');
 
 <script src="../ajax/reserve.js"></script>
 <script src="../assets/js/catalogue-etudiant.js"></script>
-
 <?php require_once('../includes/footer.php'); ?>

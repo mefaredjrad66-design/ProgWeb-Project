@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['delete_id']) && !emp
 }
 $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
 ?>
-<?php include '../includes/header.php'; ?>
+<?php include __DIR__ . '/../includes/admin_header.php'; ?>
 <main style="max-width:1100px; margin:20px auto; padding:0 15px;">
 <h1>Categories</h1>
 <?php $messages = ['ajout' => 'Category added.', 'modif' => 'Category updated.', 'suppr' => 'Category deleted.']; ?>
@@ -67,9 +67,9 @@ $categories = $pdo->query('SELECT * FROM categories')->fetchAll();
       <button>Delete</button>
     </form>
     <form method="post" style="display:inline">
-      <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="update_id" value="<?= $c['id'] ?>">
-      <input name="name" value="<?= htmlspecialchars($c['nom']) ?>" required>
+      <input name="name" maxlength="80" value="<?= htmlspecialchars($c['nom']) ?>" required>
       <input name="description" placeholder="Description" value="<?= htmlspecialchars($c['description'] ?? '') ?>">
       <button>Update</button>
     </form>

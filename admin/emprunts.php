@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/../includes/admin_check.php';
 require __DIR__ . '/../includes/csrf.php';
@@ -35,6 +34,12 @@ if (isset($_POST['utilisateur_id'], $_POST['livre_id'])) {
         $stmt->execute([$uid]);
         $r = $stmt->fetch();
 
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM emprunts WHERE utilisateur_id = ? AND livre_id = ? AND statut <> 'rendu'");
+        $stmt->execute([$uid, $lid]);
+        if ($stmt->fetchColumn() > 0) {
+            throw new DomainException('This student already has an active loan for this book.');
+        }
+
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE utilisateur_id = ? AND statut = 'en_attente'");
         $stmt->execute([$uid]);
 
@@ -58,7 +63,7 @@ if (isset($_POST['utilisateur_id'], $_POST['livre_id'])) {
 
         $pdo->commit();
 
-        header('Location: /ProgWeb-Project/admin/emprunts.php');
+        header('Location: emprunts.php');
         exit;
 
     } catch (Throwable $e) {
@@ -88,7 +93,7 @@ if (isset($_POST['retour_id'])) {
 
         $pdo->commit();
 
-        header('Location: /ProgWeb-Project/admin/emprunts.php');
+        header('Location: emprunts.php');
         exit;
 
     } catch (Throwable $e) {
@@ -105,12 +110,20 @@ $etudiants = $pdo->query("SELECT id, nom, prenom FROM utilisateurs WHERE role = 
 
 $livres = $pdo->query('SELECT id, titre FROM livres WHERE nb_disponibles > 0 ORDER BY titre')->fetchAll();
 
-$emprunts = $pdo->query('SELECT e.*, u.nom, u.prenom, l.titre FROM emprunts e
+$filter = ($_GET['filter'] ?? '') === 'overdue' ? 'overdue' : 'all';
+$whereSql = $filter === 'overdue'
+    ? "WHERE e.statut <> 'rendu' AND (e.statut = 'en_retard' OR e.date_retour_prevue < CURDATE())"
+    : '';
+
+$emprunts = $pdo->query("SELECT e.*, u.nom, u.prenom, l.titre FROM emprunts e
     JOIN utilisateurs u ON u.id = e.utilisateur_id
     JOIN livres l ON l.id = e.livre_id
-    ORDER BY e.date_emprunt DESC')->fetchAll();
+    $whereSql
+    ORDER BY e.date_emprunt DESC")->fetchAll();
 
-include __DIR__ . '/../includes/header.php';
+$today = date('Y-m-d');
+
+include __DIR__ . '/../includes/admin_header.php';
 ?>
 
 <div class="container my-4">
@@ -121,7 +134,7 @@ include __DIR__ . '/../includes/header.php';
 
     <h5>Register a New Loan</h5>
 
-    <form method="post" action="/ProgWeb-Project/admin/emprunts.php" class="mb-3">
+    <form method="post" action="emprunts.php" class="mb-3">
 
         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
 
@@ -153,7 +166,13 @@ include __DIR__ . '/../includes/header.php';
 
     </form>
 
-    <h5>Loans List</h5>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><?= $filter === 'overdue' ? 'Overdue Loans' : 'Loans List' ?></h5>
+        <div>
+            <a href="emprunts.php" class="btn btn-sm <?= $filter === 'all' ? 'btn-primary' : 'btn-outline-primary' ?>">All Loans</a>
+            <a href="emprunts.php?filter=overdue" class="btn btn-sm <?= $filter === 'overdue' ? 'btn-danger' : 'btn-outline-danger' ?>">Overdue Only</a>
+        </div>
+    </div>
 
     <div style="overflow-x:auto;">
         <table class="table">
@@ -168,7 +187,12 @@ include __DIR__ . '/../includes/header.php';
             </tr>
 
             <?php foreach ($emprunts as $e): ?>
-            <tr>
+            <?php
+            $isOverdue = $e['statut'] !== 'rendu'
+                && ($e['statut'] === 'en_retard' || $e['date_retour_prevue'] < $today);
+            $effectiveStatus = $isOverdue ? 'en_retard' : $e['statut'];
+            ?>
+            <tr class="<?= $isOverdue ? 'table-danger' : '' ?>">
 
                 <td><?= htmlspecialchars($e['nom'] . ' ' . $e['prenom']) ?></td>
 
@@ -185,13 +209,16 @@ include __DIR__ . '/../includes/header.php';
                         'en_retard' => 'Overdue',
                         'rendu' => 'Returned'
                     ];
-                    echo htmlspecialchars($status[$e['statut']] ?? $e['statut']);
+                    $badgeClass = $isOverdue ? 'bg-danger' : ($effectiveStatus === 'rendu' ? 'bg-success' : 'bg-primary');
                     ?>
+                    <span class="badge <?= $badgeClass ?>">
+                        <?= htmlspecialchars($status[$effectiveStatus] ?? $effectiveStatus) ?>
+                    </span>
                 </td>
 
                 <td>
                     <?php if ($e['statut'] !== 'rendu'): ?>
-                    <form method="post" action="/ProgWeb-Project/admin/emprunts.php">
+                    <form method="post" action="emprunts.php">
 
                         <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
 
@@ -218,5 +245,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 
 </div>
-
 <?php include __DIR__ . '/../includes/footer.php'; ?>

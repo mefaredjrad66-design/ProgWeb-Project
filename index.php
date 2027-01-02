@@ -1,4 +1,3 @@
-
 <?php
 require_once('includes/db.php');
 require_once('includes/book_cover.php');
@@ -99,7 +98,6 @@ include('includes/header.php');
     </a>
 
 </main>
-
 <?php
 include('includes/footer.php');
 ?>

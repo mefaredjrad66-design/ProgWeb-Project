@@ -1,4 +1,3 @@
-
 <?php
 require_once('includes/db.php');
 require_once('includes/book_cover.php');
@@ -20,7 +19,7 @@ $conditions = [];
 $params = [];
 
 if ($search !== '') {
-    $conditions[] = "(titre LIKE :search1 OR auteur LIKE :search2 OR isbn LIKE :search3)";
+    $conditions[] = "(livres.titre LIKE :search1 OR livres.auteur LIKE :search2 OR livres.isbn LIKE :search3)";
 
     $params['search1'] = "%$search%";
     $params['search2'] = "%$search%";
@@ -28,14 +27,14 @@ if ($search !== '') {
 }
 
 if ($category > 0) {
-    $conditions[] = "categorie_id = :category";
+    $conditions[] = "livres.categorie_id = :category";
     $params['category'] = $category;
 }
 
 if ($availability === 'available') {
-    $conditions[] = "nb_disponibles > 0";
+    $conditions[] = "livres.nb_disponibles > 0";
 } elseif ($availability === 'unavailable') {
-    $conditions[] = "nb_disponibles = 0";
+    $conditions[] = "livres.nb_disponibles = 0";
 }
 
 $where = '';
@@ -58,9 +57,11 @@ if ($totalPages > 0 && $page > $totalPages) {
     $offset = ($page - 1) * $limit;
 }
 
-$sql = "SELECT * FROM livres
+$sql = "SELECT livres.*, categories.nom AS categorie
+        FROM livres
+        LEFT JOIN categories ON livres.categorie_id = categories.id
         $where
-        ORDER BY date_ajout DESC
+        ORDER BY livres.date_ajout DESC
         LIMIT :limit OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
@@ -173,6 +174,8 @@ include('includes/header.php');
 
                         <p><?php echo htmlspecialchars($book['auteur']); ?></p>
 
+                        <p><strong>Category:</strong> <?php echo htmlspecialchars($book['categorie'] ?? 'Not specified'); ?></p>
+
                         <p>ISBN: <?php echo htmlspecialchars($book['isbn']); ?></p>
 
                         <?php if ($book['nb_disponibles'] > 0): ?>
@@ -264,7 +267,6 @@ include('includes/header.php');
 </main>
 
 <script src="assets/js/catalogue.js"></script>
-
 <?php
 include('includes/footer.php');
 ?>
